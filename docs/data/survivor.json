@@ -1,21 +1,21 @@
 {
   "season": 2026,
-  "generated_at": "2026-12-07T05:15:33.412425+00:00",
+  "generated_at": "2026-12-07T11:13:03.737202+00:00",
   "model_version": "Team Baseline v1",
   "source": {
     "name": "nflverse schedules and results",
     "url": "https://github.com/nflverse/nfldata/blob/master/data/games.csv"
   },
   "training": {
-    "training_games": 1007,
-    "current_season_games": 191,
+    "training_games": 1008,
+    "current_season_games": 192,
     "training_first": "2023-09-08T00:20:00+00:00",
-    "training_last": "2026-12-06T21:25:00+00:00",
-    "margin_sd": 12.443238874394522,
-    "tie_probability": 0.0024855012427506215
+    "training_last": "2026-12-07T01:20:00+00:00",
+    "margin_sd": 12.428875463702067,
+    "tie_probability": 0.0024834437086092716
   },
-  "league_points": 22.93,
-  "home_advantage": 1.53,
+  "league_points": 22.9,
+  "home_advantage": 1.54,
   "backtest": {
     "games": 544,
     "seasons": [
@@ -30,8 +30,8 @@
     {
       "team": "ARI",
       "name": "Arizona Cardinals",
-      "offense": -1.47,
-      "defense": -3.37,
+      "offense": -1.46,
+      "defense": -3.39,
       "current_season": {
         "games": 13,
         "points_for": 19.0,
@@ -41,8 +41,8 @@
     {
       "team": "ATL",
       "name": "Atlanta Falcons",
-      "offense": -1.98,
-      "defense": -1.21,
+      "offense": -1.96,
+      "defense": -1.23,
       "current_season": {
         "games": 12,
         "points_for": 18.92,
@@ -52,8 +52,8 @@
     {
       "team": "BAL",
       "name": "Baltimore Ravens",
-      "offense": 1.42,
-      "defense": -0.71,
+      "offense": 1.46,
+      "defense": -0.75,
       "current_season": {
         "games": 12,
         "points_for": 22.08,
@@ -63,8 +63,8 @@
     {
       "team": "BUF",
       "name": "Buffalo Bills",
-      "offense": 4.64,
-      "defense": 1.38,
+      "offense": 4.67,
+      "defense": 1.36,
       "current_season": {
         "games": 12,
         "points_for": 29.17,
@@ -74,7 +74,7 @@
     {
       "team": "CAR",
       "name": "Carolina Panthers",
-      "offense": -0.9,
+      "offense": -0.89,
       "defense": -2.22,
       "current_season": {
         "games": 12,
@@ -85,8 +85,8 @@
     {
       "team": "CHI",
       "name": "Chicago Bears",
-      "offense": 1.81,
-      "defense": 0.92,
+      "offense": 1.83,
+      "defense": 0.9,
       "current_season": {
         "games": 12,
         "points_for": 27.33,
@@ -96,8 +96,8 @@
     {
       "team": "CIN",
       "name": "Cincinnati Bengals",
-      "offense": 2.46,
-      "defense": -1.47,
+      "offense": 2.51,
+      "defense": -1.51,
       "current_season": {
         "games": 12,
         "points_for": 27.25,
@@ -107,8 +107,8 @@
     {
       "team": "CLE",
       "name": "Cleveland Browns",
-      "offense": -4.0,
-      "defense": 0.77,
+      "offense": -3.95,
+      "defense": 0.73,
       "current_season": {
         "games": 12,
         "points_for": 19.0,
@@ -118,8 +118,8 @@
     {
       "team": "DAL",
       "name": "Dallas Cowboys",
-      "offense": 3.83,
-      "defense": -4.42,
+      "offense": 3.85,
+      "defense": -4.44,
       "current_season": {
         "games": 12,
         "points_for": 31.25,
@@ -129,8 +129,8 @@
     {
       "team": "DEN",
       "name": "Denver Broncos",
-      "offense": 0.72,
-      "defense": 2.02,
+      "offense": 0.75,
+      "defense": 2.0,
       "current_season": {
         "games": 12,
         "points_for": 23.5,
@@ -140,8 +140,8 @@
     {
       "team": "DET",
       "name": "Detroit Lions",
-      "offense": 4.9,
-      "defense": 0.1,
+      "offense": 4.91,
+      "defense": 0.08,
       "current_season": {
         "games": 12,
         "points_for": 28.58,
@@ -151,8 +151,8 @@
     {
       "team": "GB",
       "name": "Green Bay Packers",
-      "offense": 0.67,
-      "defense": 1.44,
+      "offense": 0.69,
+      "defense": 1.42,
       "current_season": {
         "games": 12,
         "points_for": 22.67,
@@ -162,19 +162,19 @@
     {
       "team": "HOU",
       "name": "Houston Texans",
-      "offense": 0.54,
-      "defense": 1.98,
+      "offense": 0.22,
+      "defense": 2.21,
       "current_season": {
-        "games": 11,
-        "points_for": 25.91,
-        "points_against": 22.27
+        "games": 12,
+        "points_for": 24.58,
+        "points_against": 21.5
       }
     },
     {
       "team": "IND",
       "name": "Indianapolis Colts",
-      "offense": 0.2,
-      "defense": -2.51,
+      "offense": 0.25,
+      "defense": -2.56,
       "current_season": {
         "games": 12,
         "points_for": 20.08,
@@ -184,8 +184,8 @@
     {
       "team": "JAX",
       "name": "Jacksonville Jaguars",
-      "offense": 2.03,
-      "defense": 1.98,
+      "offense": 2.05,
+      "defense": 1.95,
       "current_season": {
         "games": 12,
         "points_for": 27.75,
@@ -195,8 +195,8 @@
     {
       "team": "KC",
       "name": "Kansas City Chiefs",
-      "offense": -0.15,
-      "defense": 4.1,
+      "offense": -0.14,
+      "defense": 4.09,
       "current_season": {
         "games": 12,
         "points_for": 24.83,
@@ -206,8 +206,8 @@
     {
       "team": "LA",
       "name": "Los Angeles Rams",
-      "offense": 1.94,
-      "defense": 2.4,
+      "offense": 1.95,
+      "defense": 2.38,
       "current_season": {
         "games": 12,
         "points_for": 23.67,
@@ -217,8 +217,8 @@
     {
       "team": "LAC",
       "name": "Los Angeles Chargers",
-      "offense": -2.5,
-      "defense": -0.05,
+      "offense": -2.48,
+      "defense": -0.08,
       "current_season": {
         "games": 12,
         "points_for": 15.83,
@@ -228,8 +228,8 @@
     {
       "team": "LV",
       "name": "Las Vegas Raiders",
-      "offense": -1.93,
-      "defense": -2.71,
+      "offense": -1.92,
+      "defense": -2.72,
       "current_season": {
         "games": 12,
         "points_for": 24.25,
@@ -239,8 +239,8 @@
     {
       "team": "MIA",
       "name": "Miami Dolphins",
-      "offense": -3.27,
-      "defense": -1.17,
+      "offense": -3.26,
+      "defense": -1.18,
       "current_season": {
         "games": 12,
         "points_for": 14.92,
@@ -250,8 +250,8 @@
     {
       "team": "MIN",
       "name": "Minnesota Vikings",
-      "offense": -1.47,
-      "defense": 4.12,
+      "offense": -1.45,
+      "defense": 4.11,
       "current_season": {
         "games": 12,
         "points_for": 20.33,
@@ -261,8 +261,8 @@
     {
       "team": "NE",
       "name": "New England Patriots",
-      "offense": 0.4,
-      "defense": 0.83,
+      "offense": 0.42,
+      "defense": 0.81,
       "current_season": {
         "games": 12,
         "points_for": 23.5,
@@ -272,8 +272,8 @@
     {
       "team": "NO",
       "name": "New Orleans Saints",
-      "offense": -2.61,
-      "defense": -0.8,
+      "offense": -2.59,
+      "defense": -0.82,
       "current_season": {
         "games": 12,
         "points_for": 20.33,
@@ -283,8 +283,8 @@
     {
       "team": "NYG",
       "name": "New York Giants",
-      "offense": -1.5,
-      "defense": -0.84,
+      "offense": -1.48,
+      "defense": -0.86,
       "current_season": {
         "games": 12,
         "points_for": 23.58,
@@ -294,8 +294,8 @@
     {
       "team": "NYJ",
       "name": "New York Jets",
-      "offense": -2.87,
-      "defense": -2.17,
+      "offense": -2.86,
+      "defense": -2.19,
       "current_season": {
         "games": 12,
         "points_for": 20.33,
@@ -305,8 +305,8 @@
     {
       "team": "PHI",
       "name": "Philadelphia Eagles",
-      "offense": -0.83,
-      "defense": 0.63,
+      "offense": -0.81,
+      "defense": 0.62,
       "current_season": {
         "games": 12,
         "points_for": 20.33,
@@ -316,19 +316,19 @@
     {
       "team": "PIT",
       "name": "Pittsburgh Steelers",
-      "offense": -0.7,
-      "defense": 1.74,
+      "offense": -0.94,
+      "defense": 2.06,
       "current_season": {
-        "games": 11,
-        "points_for": 21.91,
-        "points_against": 18.73
+        "games": 12,
+        "points_for": 21.17,
+        "points_against": 18.0
       }
     },
     {
       "team": "SEA",
       "name": "Seattle Seahawks",
-      "offense": 0.66,
-      "defense": 3.4,
+      "offense": 0.68,
+      "defense": 3.38,
       "current_season": {
         "games": 11,
         "points_for": 21.82,
@@ -338,8 +338,8 @@
     {
       "team": "SF",
       "name": "San Francisco 49ers",
-      "offense": 3.76,
-      "defense": 0.8,
+      "offense": 3.77,
+      "defense": 0.79,
       "current_season": {
         "games": 12,
         "points_for": 30.75,
@@ -349,8 +349,8 @@
     {
       "team": "TB",
       "name": "Tampa Bay Buccaneers",
-      "offense": -0.12,
-      "defense": 0.38,
+      "offense": -0.1,
+      "defense": 0.36,
       "current_season": {
         "games": 12,
         "points_for": 21.92,
@@ -360,8 +360,8 @@
     {
       "team": "TEN",
       "name": "Tennessee Titans",
-      "offense": -3.07,
-      "defense": -3.66,
+      "offense": -3.05,
+      "defense": -3.69,
       "current_season": {
         "games": 12,
         "points_for": 20.33,
@@ -371,8 +371,8 @@
     {
       "team": "WAS",
       "name": "Washington Commanders",
-      "offense": -0.73,
-      "defense": -1.53,
+      "offense": -0.72,
+      "defense": -1.54,
       "current_season": {
         "games": 12,
         "points_for": 22.08,
@@ -3253,11 +3253,11 @@
       "kickoff": "2026-12-07T01:20:00+00:00",
       "home": "PIT",
       "away": "HOU",
-      "home_score": null,
-      "away_score": null,
+      "home_score": 13.0,
+      "away_score": 10.0,
       "neutral": false,
       "stadium": "Acrisure Stadium",
-      "status": "locked",
+      "status": "final",
       "model": null,
       "market": null
     },
@@ -3276,9 +3276,9 @@
       "model": {
         "home_points": 28.8,
         "away_points": 22.6,
-        "home_win": 0.68853,
-        "away_win": 0.308984,
-        "tie": 0.002486
+        "home_win": 0.688983,
+        "away_win": 0.308534,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3297,9 +3297,9 @@
       "model": {
         "home_points": 20.0,
         "away_points": 19.9,
-        "home_win": 0.502247,
-        "away_win": 0.495267,
-        "tie": 0.002486
+        "home_win": 0.502561,
+        "away_win": 0.494956,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3316,11 +3316,11 @@
       "stadium": "M&T Bank Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 24.7,
+        "home_points": 24.8,
         "away_points": 22.8,
-        "home_win": 0.56205,
-        "away_win": 0.435464,
-        "tie": 0.002486
+        "home_win": 0.562316,
+        "away_win": 0.435201,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3339,9 +3339,9 @@
       "model": {
         "home_points": 23.6,
         "away_points": 21.8,
-        "home_win": 0.55711,
-        "away_win": 0.440404,
-        "tie": 0.002486
+        "home_win": 0.557345,
+        "away_win": 0.440172,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3360,9 +3360,9 @@
       "model": {
         "home_points": 22.1,
         "away_points": 23.5,
-        "home_win": 0.453195,
-        "away_win": 0.544319,
-        "tie": 0.002486
+        "home_win": 0.453649,
+        "away_win": 0.543868,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3381,9 +3381,9 @@
       "model": {
         "home_points": 20.9,
         "away_points": 19.4,
-        "home_win": 0.546606,
-        "away_win": 0.450908,
-        "tie": 0.002486
+        "home_win": 0.547011,
+        "away_win": 0.450506,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3402,9 +3402,9 @@
       "model": {
         "home_points": 32.3,
         "away_points": 19.0,
-        "home_win": 0.854701,
-        "away_win": 0.142813,
-        "tie": 0.002486
+        "home_win": 0.855233,
+        "away_win": 0.142284,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3423,9 +3423,9 @@
       "model": {
         "home_points": 19.5,
         "away_points": 25.1,
-        "home_win": 0.32446,
-        "away_win": 0.673054,
-        "tie": 0.002486
+        "home_win": 0.32451,
+        "away_win": 0.673007,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3444,9 +3444,9 @@
       "model": {
         "home_points": 18.8,
         "away_points": 25.1,
-        "home_win": 0.306889,
-        "away_win": 0.690625,
-        "tie": 0.002486
+        "home_win": 0.306924,
+        "away_win": 0.690593,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3464,10 +3464,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 25.4,
-        "away_points": 21.7,
-        "home_win": 0.613758,
-        "away_win": 0.383756,
-        "tie": 0.002486
+        "away_points": 21.8,
+        "home_win": 0.614361,
+        "away_win": 0.383156,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3484,11 +3484,11 @@
       "stadium": "Northwest Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 21.0,
-        "away_points": 24.2,
-        "home_win": 0.396073,
-        "away_win": 0.601441,
-        "tie": 0.002486
+        "home_points": 20.7,
+        "away_points": 23.9,
+        "home_win": 0.398928,
+        "away_win": 0.598589,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3507,9 +3507,9 @@
       "model": {
         "home_points": 21.8,
         "away_points": 22.4,
-        "home_win": 0.481061,
-        "away_win": 0.516453,
-        "tie": 0.002486
+        "home_win": 0.481338,
+        "away_win": 0.516179,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3528,9 +3528,9 @@
       "model": {
         "home_points": 25.2,
         "away_points": 17.3,
-        "home_win": 0.736232,
-        "away_win": 0.261282,
-        "tie": 0.002486
+        "home_win": 0.736696,
+        "away_win": 0.260821,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3549,9 +3549,9 @@
       "model": {
         "home_points": 25.1,
         "away_points": 23.3,
-        "home_win": 0.554662,
-        "away_win": 0.442852,
-        "tie": 0.002486
+        "home_win": 0.554944,
+        "away_win": 0.442573,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3570,9 +3570,9 @@
       "model": {
         "home_points": 23.0,
         "away_points": 25.4,
-        "home_win": 0.422992,
-        "away_win": 0.574522,
-        "tie": 0.002486
+        "home_win": 0.423267,
+        "away_win": 0.57425,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3589,11 +3589,11 @@
       "stadium": "EverBank Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 24.0,
-        "away_points": 19.5,
-        "home_win": 0.639878,
-        "away_win": 0.357636,
-        "tie": 0.002486
+        "home_points": 23.7,
+        "away_points": 19.2,
+        "home_win": 0.637419,
+        "away_win": 0.360098,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3612,9 +3612,9 @@
       "model": {
         "home_points": 20.4,
         "away_points": 26.0,
-        "home_win": 0.326219,
-        "away_win": 0.671295,
-        "tie": 0.002486
+        "home_win": 0.326239,
+        "away_win": 0.671278,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3633,9 +3633,9 @@
       "model": {
         "home_points": 19.5,
         "away_points": 22.2,
-        "home_win": 0.412406,
-        "away_win": 0.585108,
-        "tie": 0.002486
+        "home_win": 0.412629,
+        "away_win": 0.584888,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3654,9 +3654,9 @@
       "model": {
         "home_points": 27.4,
         "away_points": 22.6,
-        "home_win": 0.649425,
-        "away_win": 0.348089,
-        "tie": 0.002486
+        "home_win": 0.649695,
+        "away_win": 0.347822,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3674,10 +3674,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 24.3,
-        "away_points": 26.8,
-        "home_win": 0.417154,
-        "away_win": 0.58036,
-        "tie": 0.002486
+        "away_points": 26.9,
+        "home_win": 0.417104,
+        "away_win": 0.580413,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3695,10 +3695,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 25.5,
-        "away_points": 17.5,
-        "home_win": 0.74018,
-        "away_win": 0.257334,
-        "tie": 0.002486
+        "away_points": 17.4,
+        "home_win": 0.740599,
+        "away_win": 0.256918,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3715,11 +3715,11 @@
       "stadium": "Reliant Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 22.3,
-        "away_points": 22.2,
-        "home_win": 0.500219,
-        "away_win": 0.497295,
-        "tie": 0.002486
+        "home_points": 21.9,
+        "away_points": 22.0,
+        "home_win": 0.497845,
+        "away_win": 0.499672,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3736,11 +3736,11 @@
       "stadium": "MetLife Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 21.4,
+        "home_points": 21.5,
         "away_points": 19.0,
-        "home_win": 0.575956,
-        "away_win": 0.421558,
-        "tie": 0.002486
+        "home_win": 0.575973,
+        "away_win": 0.421544,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3757,11 +3757,11 @@
       "stadium": "Acrisure Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 23.7,
-        "away_points": 21.8,
-        "home_win": 0.557976,
-        "away_win": 0.439538,
-        "tie": 0.002486
+        "home_points": 23.5,
+        "away_points": 21.5,
+        "home_win": 0.561015,
+        "away_win": 0.436502,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3780,9 +3780,9 @@
       "model": {
         "home_points": 24.4,
         "away_points": 19.2,
-        "home_win": 0.660431,
-        "away_win": 0.337083,
-        "tie": 0.002486
+        "home_win": 0.660763,
+        "away_win": 0.336754,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3799,11 +3799,11 @@
       "stadium": "Nissan Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 23.1,
-        "away_points": 26.0,
-        "home_win": 0.407056,
-        "away_win": 0.590458,
-        "tie": 0.002486
+        "home_points": 23.2,
+        "away_points": 26.1,
+        "home_win": 0.407155,
+        "away_win": 0.590362,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3822,9 +3822,9 @@
       "model": {
         "home_points": 24.2,
         "away_points": 21.7,
-        "home_win": 0.577137,
-        "away_win": 0.420377,
-        "tie": 0.002486
+        "home_win": 0.577375,
+        "away_win": 0.420142,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3843,9 +3843,9 @@
       "model": {
         "home_points": 24.4,
         "away_points": 22.7,
-        "home_win": 0.554126,
-        "away_win": 0.443388,
-        "tie": 0.002486
+        "home_win": 0.554318,
+        "away_win": 0.443199,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3864,9 +3864,9 @@
       "model": {
         "home_points": 30.1,
         "away_points": 23.6,
-        "home_win": 0.696359,
-        "away_win": 0.301155,
-        "tie": 0.002486
+        "home_win": 0.696784,
+        "away_win": 0.300733,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3883,11 +3883,11 @@
       "stadium": "Allegiant Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 19.7,
+        "home_points": 19.8,
         "away_points": 25.6,
-        "home_win": 0.31836,
-        "away_win": 0.679154,
-        "tie": 0.002486
+        "home_win": 0.318361,
+        "away_win": 0.679156,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3906,9 +3906,9 @@
       "model": {
         "home_points": 22.1,
         "away_points": 22.9,
-        "home_win": 0.473014,
-        "away_win": 0.5245,
-        "tie": 0.002486
+        "home_win": 0.473203,
+        "away_win": 0.524314,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3927,9 +3927,9 @@
       "model": {
         "home_points": 22.7,
         "away_points": 18.5,
-        "home_win": 0.632355,
-        "away_win": 0.365159,
-        "tie": 0.002486
+        "home_win": 0.632572,
+        "away_win": 0.364945,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3946,11 +3946,11 @@
       "stadium": "Lincoln Financial Field",
       "status": "scheduled",
       "model": {
-        "home_points": 20.9,
-        "away_points": 22.1,
-        "home_win": 0.461069,
-        "away_win": 0.536445,
-        "tie": 0.002486
+        "home_points": 20.6,
+        "away_points": 21.7,
+        "home_win": 0.464139,
+        "away_win": 0.533378,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3969,9 +3969,9 @@
       "model": {
         "home_points": 24.1,
         "away_points": 21.9,
-        "home_win": 0.567448,
-        "away_win": 0.430066,
-        "tie": 0.002486
+        "home_win": 0.567719,
+        "away_win": 0.429798,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -3988,11 +3988,11 @@
       "stadium": "Empower Field at Mile High",
       "status": "scheduled",
       "model": {
-        "home_points": 23.0,
+        "home_points": 23.1,
         "away_points": 24.8,
-        "home_win": 0.443033,
-        "away_win": 0.554481,
-        "tie": 0.002486
+        "home_win": 0.443301,
+        "away_win": 0.554216,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4011,9 +4011,9 @@
       "model": {
         "home_points": 22.0,
         "away_points": 20.7,
-        "home_win": 0.538872,
-        "away_win": 0.458642,
-        "tie": 0.002486
+        "home_win": 0.539179,
+        "away_win": 0.458338,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4030,11 +4030,11 @@
       "stadium": "Mercedes-Benz Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 21.3,
+        "home_points": 21.4,
         "away_points": 23.3,
-        "home_win": 0.437667,
-        "away_win": 0.559847,
-        "tie": 0.002486
+        "home_win": 0.437874,
+        "away_win": 0.559643,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4051,11 +4051,11 @@
       "stadium": "M&T Bank Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 24.3,
+        "home_points": 24.4,
         "away_points": 18.9,
-        "home_win": 0.668374,
-        "away_win": 0.32914,
-        "tie": 0.002486
+        "home_win": 0.668571,
+        "away_win": 0.328946,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4073,10 +4073,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 25.4,
-        "away_points": 27.1,
-        "home_win": 0.442526,
-        "away_win": 0.554988,
-        "tie": 0.002486
+        "away_points": 27.2,
+        "home_win": 0.442274,
+        "away_win": 0.555243,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4095,9 +4095,9 @@
       "model": {
         "home_points": 20.5,
         "away_points": 20.8,
-        "home_win": 0.487468,
-        "away_win": 0.510046,
-        "tie": 0.002486
+        "home_win": 0.487801,
+        "away_win": 0.509716,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4116,9 +4116,9 @@
       "model": {
         "home_points": 23.8,
         "away_points": 17.3,
-        "home_win": 0.696238,
-        "away_win": 0.301276,
-        "tie": 0.002486
+        "home_win": 0.696632,
+        "away_win": 0.300885,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4137,9 +4137,9 @@
       "model": {
         "home_points": 24.5,
         "away_points": 21.5,
-        "home_win": 0.592781,
-        "away_win": 0.404733,
-        "tie": 0.002486
+        "home_win": 0.593235,
+        "away_win": 0.404282,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4158,9 +4158,9 @@
       "model": {
         "home_points": 20.0,
         "away_points": 24.7,
-        "home_win": 0.35077,
-        "away_win": 0.646744,
-        "tie": 0.002486
+        "home_win": 0.350788,
+        "away_win": 0.646729,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4177,11 +4177,11 @@
       "stadium": "Acrisure Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 25.2,
-        "away_points": 19.5,
-        "home_win": 0.674379,
-        "away_win": 0.323135,
-        "tie": 0.002486
+        "home_points": 25.0,
+        "away_points": 19.2,
+        "home_win": 0.677245,
+        "away_win": 0.320272,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4200,9 +4200,9 @@
       "model": {
         "home_points": 25.4,
         "away_points": 21.8,
-        "home_win": 0.613223,
-        "away_win": 0.384291,
-        "tie": 0.002486
+        "home_win": 0.613775,
+        "away_win": 0.383742,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4221,9 +4221,9 @@
       "model": {
         "home_points": 22.7,
         "away_points": 21.8,
-        "home_win": 0.528481,
-        "away_win": 0.469033,
-        "tie": 0.002486
+        "home_win": 0.528746,
+        "away_win": 0.468771,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4240,11 +4240,11 @@
       "stadium": "AT&T Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 25.5,
+        "home_points": 25.6,
         "away_points": 28.6,
-        "home_win": 0.401976,
-        "away_win": 0.595538,
-        "tie": 0.002486
+        "home_win": 0.40222,
+        "away_win": 0.595297,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4263,9 +4263,9 @@
       "model": {
         "home_points": 29.4,
         "away_points": 20.6,
-        "home_win": 0.760034,
-        "away_win": 0.23748,
-        "tie": 0.002486
+        "home_win": 0.760534,
+        "away_win": 0.236983,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4284,9 +4284,9 @@
       "model": {
         "home_points": 26.9,
         "away_points": 25.1,
-        "home_win": 0.556604,
-        "away_win": 0.44091,
-        "tie": 0.002486
+        "home_win": 0.557103,
+        "away_win": 0.440414,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4305,9 +4305,9 @@
       "model": {
         "home_points": 22.5,
         "away_points": 20.8,
-        "home_win": 0.554551,
-        "away_win": 0.442963,
-        "tie": 0.002486
+        "home_win": 0.554837,
+        "away_win": 0.44268,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4326,9 +4326,9 @@
       "model": {
         "home_points": 19.4,
         "away_points": 25.0,
-        "home_win": 0.324381,
-        "away_win": 0.673133,
-        "tie": 0.002486
+        "home_win": 0.324457,
+        "away_win": 0.67306,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4345,11 +4345,11 @@
       "stadium": "Huntington Bank Field",
       "status": "scheduled",
       "model": {
-        "home_points": 22.2,
+        "home_points": 22.3,
         "away_points": 21.6,
-        "home_win": 0.518364,
-        "away_win": 0.47915,
-        "tie": 0.002486
+        "home_win": 0.519026,
+        "away_win": 0.478491,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4368,9 +4368,9 @@
       "model": {
         "home_points": 28.4,
         "away_points": 25.1,
-        "home_win": 0.602686,
-        "away_win": 0.394828,
-        "tie": 0.002486
+        "home_win": 0.603013,
+        "away_win": 0.394504,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4388,10 +4388,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 27.3,
-        "away_points": 19.4,
-        "home_win": 0.73296,
-        "away_win": 0.264554,
-        "tie": 0.002486
+        "away_points": 19.5,
+        "home_win": 0.733182,
+        "away_win": 0.264335,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4410,9 +4410,9 @@
       "model": {
         "home_points": 17.1,
         "away_points": 22.1,
-        "home_win": 0.343894,
-        "away_win": 0.65362,
-        "tie": 0.002486
+        "home_win": 0.34393,
+        "away_win": 0.653587,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4429,11 +4429,11 @@
       "stadium": "Hard Rock Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 19.0,
+        "home_points": 19.1,
         "away_points": 28.0,
-        "home_win": 0.235852,
-        "away_win": 0.761662,
-        "tie": 0.002486
+        "home_win": 0.235888,
+        "away_win": 0.761629,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4452,9 +4452,9 @@
       "model": {
         "home_points": 22.1,
         "away_points": 22.1,
-        "home_win": 0.499444,
-        "away_win": 0.49807,
-        "tie": 0.002486
+        "home_win": 0.499747,
+        "away_win": 0.49777,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4473,9 +4473,9 @@
       "model": {
         "home_points": 16.7,
         "away_points": 22.9,
-        "home_win": 0.309364,
-        "away_win": 0.68815,
-        "tie": 0.002486
+        "home_win": 0.309409,
+        "away_win": 0.688108,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4494,9 +4494,9 @@
       "model": {
         "home_points": 21.2,
         "away_points": 23.7,
-        "home_win": 0.417886,
-        "away_win": 0.579628,
-        "tie": 0.002486
+        "home_win": 0.418116,
+        "away_win": 0.579401,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4513,11 +4513,11 @@
       "stadium": "Nissan Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 18.9,
-        "away_points": 25.1,
-        "home_win": 0.307376,
-        "away_win": 0.690138,
-        "tie": 0.002486
+        "home_points": 18.6,
+        "away_points": 24.9,
+        "home_win": 0.30473,
+        "away_win": 0.692787,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4536,9 +4536,9 @@
       "model": {
         "home_points": 24.9,
         "away_points": 23.6,
-        "home_win": 0.541313,
-        "away_win": 0.456201,
-        "tie": 0.002486
+        "home_win": 0.541544,
+        "away_win": 0.455973,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4557,9 +4557,9 @@
       "model": {
         "home_points": 25.4,
         "away_points": 26.1,
-        "home_win": 0.475437,
-        "away_win": 0.522077,
-        "tie": 0.002486
+        "home_win": 0.47564,
+        "away_win": 0.521877,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4578,9 +4578,9 @@
       "model": {
         "home_points": 26.8,
         "away_points": 20.5,
-        "home_win": 0.691638,
-        "away_win": 0.305876,
-        "tie": 0.002486
+        "home_win": 0.691914,
+        "away_win": 0.305603,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4597,11 +4597,11 @@
       "stadium": "Lambeau Field",
       "status": "scheduled",
       "model": {
-        "home_points": 22.4,
-        "away_points": 21.3,
-        "home_win": 0.534619,
-        "away_win": 0.462895,
-        "tie": 0.002486
+        "home_points": 22.1,
+        "away_points": 20.9,
+        "home_win": 0.537745,
+        "away_win": 0.459772,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4620,9 +4620,9 @@
       "model": {
         "home_points": 21.4,
         "away_points": 29.3,
-        "home_win": 0.262981,
-        "away_win": 0.734533,
-        "tie": 0.002486
+        "home_win": 0.262955,
+        "away_win": 0.734562,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4639,11 +4639,11 @@
       "stadium": "M&T Bank Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 23.4,
-        "away_points": 22.2,
-        "home_win": 0.537435,
-        "away_win": 0.460079,
-        "tie": 0.002486
+        "home_points": 23.1,
+        "away_points": 21.9,
+        "home_win": 0.534936,
+        "away_win": 0.462581,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4662,9 +4662,9 @@
       "model": {
         "home_points": 30.5,
         "away_points": 17.9,
-        "home_win": 0.842386,
-        "away_win": 0.155128,
-        "tie": 0.002486
+        "home_win": 0.842708,
+        "away_win": 0.154809,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4683,9 +4683,9 @@
       "model": {
         "home_points": 24.0,
         "away_points": 22.4,
-        "home_win": 0.550287,
-        "away_win": 0.447227,
-        "tie": 0.002486
+        "home_win": 0.550516,
+        "away_win": 0.447001,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4703,10 +4703,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 25.4,
-        "away_points": 19.6,
-        "home_win": 0.67647,
-        "away_win": 0.321044,
-        "tie": 0.002486
+        "away_points": 19.7,
+        "home_win": 0.676864,
+        "away_win": 0.320653,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4724,10 +4724,10 @@
       "status": "scheduled",
       "model": {
         "home_points": 24.5,
-        "away_points": 17.6,
-        "home_win": 0.706715,
-        "away_win": 0.290799,
-        "tie": 0.002486
+        "away_points": 17.7,
+        "home_win": 0.707195,
+        "away_win": 0.290322,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4746,9 +4746,9 @@
       "model": {
         "home_points": 24.3,
         "away_points": 25.6,
-        "home_win": 0.455563,
-        "away_win": 0.541951,
-        "tie": 0.002486
+        "home_win": 0.455771,
+        "away_win": 0.541746,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4765,11 +4765,11 @@
       "stadium": "Reliant Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 27.9,
-        "away_points": 17.1,
-        "home_win": 0.805076,
-        "away_win": 0.192438,
-        "tie": 0.002486
+        "home_points": 27.6,
+        "away_points": 16.9,
+        "home_win": 0.803707,
+        "away_win": 0.19381,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4786,11 +4786,11 @@
       "stadium": "Lucas Oil Stadium",
       "status": "scheduled",
       "model": {
-        "home_points": 21.9,
+        "home_points": 22.0,
         "away_points": 26.7,
-        "home_win": 0.349507,
-        "away_win": 0.648007,
-        "tie": 0.002486
+        "home_win": 0.349581,
+        "away_win": 0.647936,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4809,9 +4809,9 @@
       "model": {
         "home_points": 26.3,
         "away_points": 16.1,
-        "home_win": 0.79023,
-        "away_win": 0.207284,
-        "tie": 0.002486
+        "home_win": 0.790612,
+        "away_win": 0.206905,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4830,9 +4830,9 @@
       "model": {
         "home_points": 22.2,
         "away_points": 20.4,
-        "home_win": 0.556547,
-        "away_win": 0.440967,
-        "tie": 0.002486
+        "home_win": 0.5568,
+        "away_win": 0.440717,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4851,9 +4851,9 @@
       "model": {
         "home_points": 21.3,
         "away_points": 19.8,
-        "home_win": 0.545311,
-        "away_win": 0.452203,
-        "tie": 0.002486
+        "home_win": 0.545577,
+        "away_win": 0.45194,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4872,9 +4872,9 @@
       "model": {
         "home_points": 25.3,
         "away_points": 18.1,
-        "home_win": 0.716932,
-        "away_win": 0.280582,
-        "tie": 0.002486
+        "home_win": 0.717378,
+        "away_win": 0.280139,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4893,9 +4893,9 @@
       "model": {
         "home_points": 20.7,
         "away_points": 22.8,
-        "home_win": 0.430869,
-        "away_win": 0.566645,
-        "tie": 0.002486
+        "home_win": 0.431068,
+        "away_win": 0.566449,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4914,9 +4914,9 @@
       "model": {
         "home_points": 21.6,
         "away_points": 22.2,
-        "home_win": 0.479419,
-        "away_win": 0.518095,
-        "tie": 0.002486
+        "home_win": 0.479469,
+        "away_win": 0.518048,
+        "tie": 0.002483
       },
       "market": null
     },
@@ -4935,9 +4935,9 @@
       "model": {
         "home_points": 27.4,
         "away_points": 27.5,
-        "home_win": 0.494124,
-        "away_win": 0.50339,
-        "tie": 0.002486
+        "home_win": 0.494449,
+        "away_win": 0.503068,
+        "tie": 0.002483
       },
       "market": null
     }
@@ -4952,2722 +4952,2722 @@
       [
         4.7,
         -1.0,
-        0.20984309
+        0.20974418
       ],
       [
         9.7,
         5.4,
-        0.21024058
+        0.21014149
       ],
       [
         -9.8,
         -1.6,
-        0.21091958
+        0.21082016
       ],
       [
         4.8,
         10.4,
-        0.21091958
+        0.21082016
       ],
       [
         2.6,
         -2.5,
-        0.21091958
+        0.21082016
       ],
       [
         -13.6,
         -2.0,
-        0.21091958
+        0.21082016
       ],
       [
         2.9,
         7.7,
-        0.21091958
+        0.21082016
       ],
       [
         -6.5,
         -4.5,
-        0.21091958
+        0.21082016
       ],
       [
         22.8,
         -5.7,
-        0.21091958
+        0.21082016
       ],
       [
         -14.4,
         6.7,
-        0.21091958
+        0.21082016
       ],
       [
         -1.3,
         -11.2,
-        0.21097104
+        0.2108716
       ],
       [
         2.2,
         0.1,
-        0.21097104
+        0.2108716
       ],
       [
         -5.0,
         7.5,
-        0.21097661
+        0.21087716
       ],
       [
         11.4,
         2.4,
-        0.21097661
+        0.21087716
       ],
       [
         0.3,
         -2.9,
-        0.211042
+        0.21094253
       ],
       [
         5.8,
         4.7,
-        0.21144176
+        0.2113421
       ],
       [
         -13.9,
         5.6,
-        0.21264981
+        0.21254957
       ],
       [
         -2.2,
         8.6,
-        0.2137421
+        0.21364135
       ],
       [
         -16.6,
         3.2,
-        0.2137421
+        0.21364135
       ],
       [
         -7.7,
         24.1,
-        0.2137421
+        0.21364135
       ],
       [
         -8.6,
         -2.1,
-        0.2137421
+        0.21364135
       ],
       [
         -10.4,
         -10.8,
-        0.2137421
+        0.21364135
       ],
       [
         -10.1,
         -3.1,
-        0.2137421
+        0.21364135
       ],
       [
         2.2,
         -7.5,
-        0.2137421
+        0.21364135
       ],
       [
         -1.2,
         3.6,
-        0.2137421
+        0.21364135
       ],
       [
         -3.4,
         6.9,
-        0.2137421
+        0.21364135
       ],
       [
         -1.0,
         -2.3,
-        0.2137421
+        0.21364135
       ],
       [
         18.5,
         -13.8,
-        0.21379425
+        0.21369348
       ],
       [
         -13.6,
         -5.9,
-        0.21379989
+        0.21369912
       ],
       [
         1.0,
         5.2,
-        0.21379989
+        0.21369912
       ],
       [
         -3.8,
         -7.6,
-        0.21386616
+        0.21376535
       ],
       [
         -6.3,
         2.2,
-        0.21427127
+        0.21417028
       ],
       [
         5.7,
         -14.8,
-        0.21549548
+        0.21539391
       ],
       [
         -8.7,
         4.1,
-        0.21660239
+        0.2165003
       ],
       [
         -2.6,
         -5.5,
-        0.21660239
+        0.2165003
       ],
       [
         9.7,
         -12.2,
-        0.21660239
+        0.2165003
       ],
       [
         -14.1,
         -7.3,
-        0.21660239
+        0.2165003
       ],
       [
         -0.5,
         -8.8,
-        0.21660239
+        0.2165003
       ],
       [
         -16.1,
         8.6,
-        0.21660239
+        0.2165003
       ],
       [
         -6.0,
         8.6,
-        0.21660239
+        0.2165003
       ],
       [
         -2.3,
         19.9,
-        0.21665524
+        0.21655312
       ],
       [
         -0.4,
         -20.9,
-        0.21665524
+        0.21655312
       ],
       [
         -11.6,
         -5.4,
-        0.21666096
+        0.21655883
       ],
       [
         -0.6,
         5.7,
-        0.21666096
+        0.21655883
       ],
       [
         6.6,
         -0.9,
-        0.21666096
+        0.21655883
       ],
       [
         -2.2,
         -1.7,
-        0.21672812
+        0.21662596
       ],
       [
         19.9,
         -7.7,
-        0.21712576
+        0.21702342
       ],
       [
         5.3,
         19.1,
-        0.21713865
+        0.2170363
       ],
       [
         -3.7,
         -5.8,
-        0.21837924
+        0.2182763
       ],
       [
         6.8,
         1.2,
-        0.21950096
+        0.2193975
       ],
       [
         4.3,
         9.7,
-        0.21950096
+        0.2193975
       ],
       [
         2.1,
         -3.9,
-        0.21950096
+        0.2193975
       ],
       [
         5.8,
         10.0,
-        0.21950096
+        0.2193975
       ],
       [
         2.0,
         -1.0,
-        0.21950096
+        0.2193975
       ],
       [
         7.1,
         3.8,
-        0.21950096
+        0.2193975
       ],
       [
         -10.7,
         -8.3,
-        0.21950096
+        0.2193975
       ],
       [
         9.9,
         -6.3,
-        0.21950096
+        0.2193975
       ],
       [
         -12.4,
         20.3,
-        0.21955452
+        0.21945103
       ],
       [
         4.7,
         -2.4,
-        0.21955452
+        0.21945103
       ],
       [
         -11.1,
         -5.8,
-        0.21956031
+        0.21945682
       ],
       [
         -2.6,
         -5.2,
-        0.21956031
+        0.21945682
       ],
       [
         12.3,
         -13.6,
-        0.21962837
+        0.21952484
       ],
       [
         -13.0,
         12.0,
-        0.22003134
+        0.21992762
       ],
       [
         16.7,
         6.8,
-        0.22004439
+        0.21994067
       ],
       [
         16.3,
         8.8,
-        0.22130159
+        0.22119727
       ],
       [
         1.0,
         -1.0,
-        0.22237673
+        0.22227191
       ],
       [
         12.3,
         -7.7,
-        0.22243832
+        0.22233347
       ],
       [
         15.6,
         16.7,
-        0.22243832
+        0.22233347
       ],
       [
         3.8,
         -6.3,
-        0.22243832
+        0.22233347
       ],
       [
         13.1,
         12.5,
-        0.22243832
+        0.22233347
       ],
       [
         -11.1,
         -5.8,
-        0.22243832
+        0.22233347
       ],
       [
         11.3,
         -10.6,
-        0.22243832
+        0.22233347
       ],
       [
         12.5,
         -1.6,
-        0.2224926
+        0.22238772
       ],
       [
         -6.2,
         6.2,
-        0.2224926
+        0.22238772
       ],
       [
         -3.6,
         1.5,
-        0.22249846
+        0.22239359
       ],
       [
         -3.7,
         11.4,
-        0.22249846
+        0.22239359
       ],
       [
         -2.8,
         -2.8,
-        0.22256743
+        0.22246252
       ],
       [
         2.8,
         -6.8,
-        0.22298902
+        0.22288392
       ],
       [
         2.6,
         10.8,
-        0.22426304
+        0.22415733
       ],
       [
         12.9,
         -5.5,
-        0.22535257
+        0.22524635
       ],
       [
         1.0,
         4.1,
-        0.22541499
+        0.22530873
       ],
       [
         7.4,
         -6.8,
-        0.22541499
+        0.22530873
       ],
       [
         0.7,
         23.2,
-        0.22541499
+        0.22530873
       ],
       [
         4.0,
         31.9,
-        0.22541499
+        0.22530873
       ],
       [
         -5.9,
         -5.0,
-        0.22541499
+        0.22530873
       ],
       [
         -6.1,
         -0.9,
-        0.22541499
+        0.22530873
       ],
       [
         -5.3,
         3.3,
-        0.22546999
+        0.22536371
       ],
       [
         -6.8,
         13.0,
-        0.22546999
+        0.22536371
       ],
       [
         0.0,
         15.9,
-        0.22547593
+        0.22536965
       ],
       [
         -19.5,
         24.3,
-        0.22547593
+        0.22536965
       ],
       [
         -14.0,
         -6.0,
-        0.22554582
+        0.22543951
       ],
       [
         2.2,
         -0.8,
-        0.22597306
+        0.22586654
       ],
       [
         -13.3,
         14.3,
-        0.22726412
+        0.227157
       ],
       [
         11.4,
         -4.0,
-        0.22836823
+        0.22826059
       ],
       [
         -9.4,
         11.6,
-        0.22843148
+        0.22832381
       ],
       [
         7.4,
         -6.6,
-        0.22843148
+        0.22832381
       ],
       [
         -8.6,
         -2.2,
-        0.22843148
+        0.22832381
       ],
       [
         -1.3,
         2.8,
-        0.22843148
+        0.22832381
       ],
       [
         -8.0,
         -13.8,
-        0.22843148
+        0.22832381
       ],
       [
         4.5,
         7.2,
-        0.22843148
+        0.22832381
       ],
       [
         -16.8,
         5.1,
-        0.22843148
+        0.22832381
       ],
       [
         -4.0,
         -5.6,
-        0.22848722
+        0.22837952
       ],
       [
         14.0,
         -12.7,
-        0.22848722
+        0.22837952
       ],
       [
         -6.0,
         7.3,
-        0.22849325
+        0.22838555
       ],
       [
         17.4,
         0.1,
-        0.22856407
+        0.22845634
       ],
       [
         8.9,
         17.7,
-        0.22899703
+        0.22888909
       ],
       [
         -4.8,
         -8.2,
-        0.22901062
+        0.22890267
       ],
       [
         7.9,
         -2.7,
-        0.23030537
+        0.23019681
       ],
       [
         -8.2,
         13.2,
-        0.23148835
+        0.23137924
       ],
       [
         8.9,
         -0.9,
-        0.23148835
+        0.23137924
       ],
       [
         25.3,
         -4.8,
-        0.23148835
+        0.23137924
       ],
       [
         -0.6,
         -1.8,
-        0.23148835
+        0.23137924
       ],
       [
         5.4,
         6.0,
-        0.23148835
+        0.23137924
       ],
       [
         1.7,
         7.1,
-        0.23148835
+        0.23137924
       ],
       [
         6.3,
         4.3,
-        0.23148835
+        0.23137924
       ],
       [
         0.8,
         11.5,
-        0.23148835
+        0.23137924
       ],
       [
         3.8,
         -12.9,
-        0.23154483
+        0.23143569
       ],
       [
         -11.7,
         4.8,
-        0.23154483
+        0.23143569
       ],
       [
         2.9,
         -1.4,
-        0.23155094
+        0.2314418
       ],
       [
         0.9,
         2.8,
-        0.23155094
+        0.2314418
       ],
       [
         -5.4,
         -7.8,
-        0.23155094
+        0.2314418
       ],
       [
         3.7,
         1.2,
-        0.23162271
+        0.23151354
       ],
       [
         4.9,
         4.1,
-        0.23206146
+        0.23195208
       ],
       [
         0.4,
         -6.8,
-        0.23338731
+        0.2332773
       ],
       [
         5.1,
         -5.0,
-        0.23460469
+        0.2344941
       ],
       [
         15.5,
         -8.7,
-        0.23460469
+        0.2344941
       ],
       [
         2.1,
         8.2,
-        0.23460469
+        0.2344941
       ],
       [
         4.7,
         -2.6,
-        0.23460469
+        0.2344941
       ],
       [
         15.3,
         3.1,
-        0.23460469
+        0.2344941
       ],
       [
         -10.7,
         6.5,
-        0.23460469
+        0.2344941
       ],
       [
         1.2,
         5.6,
-        0.23460469
+        0.2344941
       ],
       [
         -0.1,
         -1.4,
-        0.23460469
+        0.2344941
       ],
       [
         6.9,
         -13.3,
-        0.23466193
+        0.23455132
       ],
       [
         0.7,
         2.3,
-        0.23466193
+        0.23455132
       ],
       [
         -10.8,
         -0.9,
-        0.23466812
+        0.23455751
       ],
       [
         -3.6,
         3.8,
-        0.23466812
+        0.23455751
       ],
       [
         -4.7,
         -7.4,
-        0.23474086
+        0.23463021
       ],
       [
         4.9,
         4.5,
-        0.23518551
+        0.23507465
       ],
       [
         6.9,
         12.4,
-        0.23652921
+        0.23641772
       ],
       [
         2.3,
         -4.2,
-        0.23767833
+        0.2375663
       ],
       [
         -18.6,
         1.6,
-        0.23774416
+        0.2376321
       ],
       [
         -0.1,
         3.4,
-        0.23774416
+        0.2376321
       ],
       [
         -15.1,
         -11.9,
-        0.23774416
+        0.2376321
       ],
       [
         -8.5,
         -3.0,
-        0.23774416
+        0.2376321
       ],
       [
         -4.0,
         -3.3,
-        0.23774416
+        0.2376321
       ],
       [
         -2.3,
         -1.8,
-        0.23774416
+        0.2376321
       ],
       [
         6.2,
         6.4,
-        0.23774416
+        0.2376321
       ],
       [
         3.5,
         0.3,
-        0.23780217
+        0.23769008
       ],
       [
         8.9,
         -13.6,
-        0.23780844
+        0.23769635
       ],
       [
         -20.6,
         10.2,
-        0.23780844
+        0.23769635
       ],
       [
         1.2,
         -0.3,
-        0.23788216
+        0.23777003
       ],
       [
         -9.0,
         1.5,
-        0.23833276
+        0.23822042
       ],
       [
         -2.2,
         -3.3,
-        0.23969444
+        0.23958146
       ],
       [
         -1.4,
         -2.4,
-        0.24092565
+        0.24081209
       ],
       [
         23.2,
         -14.5,
-        0.24092565
+        0.24081209
       ],
       [
         9.0,
         -1.9,
-        0.24092565
+        0.24081209
       ],
       [
         2.5,
         7.6,
-        0.24092565
+        0.24081209
       ],
       [
         12.2,
         -5.6,
-        0.24092565
+        0.24081209
       ],
       [
         6.1,
         7.8,
-        0.24092565
+        0.24081209
       ],
       [
         -2.4,
         -7.0,
-        0.24092565
+        0.24081209
       ],
       [
         -6.1,
         0.2,
-        0.24092565
+        0.24081209
       ],
       [
         15.6,
         -13.2,
-        0.24098444
+        0.24087085
       ],
       [
         -10.7,
         0.4,
-        0.24098444
+        0.24087085
       ],
       [
         5.5,
         0.1,
-        0.24099079
+        0.2408772
       ],
       [
         10.2,
         4.8,
-        0.24106549
+        0.24095186
       ],
       [
         -16.7,
         13.6,
-        0.24152212
+        0.24140828
       ],
       [
         5.3,
         -1.0,
-        0.24290203
+        0.24278753
       ],
       [
         11.0,
         3.7,
-        0.24414971
+        0.24403463
       ],
       [
         7.2,
         8.3,
-        0.24414971
+        0.24403463
       ],
       [
         3.8,
         13.7,
-        0.24414971
+        0.24403463
       ],
       [
         -16.4,
         -3.9,
-        0.24414971
+        0.24403463
       ],
       [
         10.6,
         -3.1,
-        0.24414971
+        0.24403463
       ],
       [
         -11.8,
         7.4,
-        0.24414971
+        0.24403463
       ],
       [
         1.6,
         8.3,
-        0.24414971
+        0.24403463
       ],
       [
         -1.7,
         7.3,
-        0.24420929
+        0.24409418
       ],
       [
         15.6,
         -13.5,
-        0.24421573
+        0.24410061
       ],
       [
         -8.8,
         -15.8,
-        0.24421573
+        0.24410061
       ],
       [
         -2.6,
         13.0,
-        0.24429142
+        0.24417627
       ],
       [
         1.1,
         6.1,
-        0.24475417
+        0.2446388
       ],
       [
         -5.2,
         1.5,
-        0.24600163
+        0.24588568
       ],
       [
         0.9,
         2.8,
-        0.24607951
+        0.24596352
       ],
       [
         4.8,
         -3.9,
-        0.24615416
+        0.24603813
       ],
       [
         -8.0,
         -0.8,
-        0.246518
+        0.24640181
       ],
       [
         -7.7,
         -5.5,
-        0.24741692
+        0.2473003
       ],
       [
         15.0,
         23.1,
-        0.24741692
+        0.2473003
       ],
       [
         -2.6,
         0.6,
-        0.24741692
+        0.2473003
       ],
       [
         -2.1,
         2.6,
-        0.24741692
+        0.2473003
       ],
       [
         3.1,
         4.8,
-        0.24741692
+        0.2473003
       ],
       [
         1.0,
         4.9,
-        0.24741692
+        0.2473003
       ],
       [
         17.4,
         -2.0,
-        0.24741692
+        0.2473003
       ],
       [
         4.3,
         0.1,
-        0.24747729
+        0.24736064
       ],
       [
         -9.8,
         0.1,
-        0.24747729
+        0.24736064
       ],
       [
         -7.6,
         1.0,
-        0.24748382
+        0.24736716
       ],
       [
         9.0,
         -11.6,
-        0.24756053
+        0.24744384
       ],
       [
         18.5,
         14.0,
-        0.24802946
+        0.24791255
       ],
       [
         7.4,
         8.9,
-        0.24944655
+        0.24932897
       ],
       [
         8.1,
         7.7,
-        0.25072785
+        0.25060967
       ],
       [
         16.9,
         2.4,
-        0.25072785
+        0.25060967
       ],
       [
         -7.2,
         -7.4,
-        0.25072785
+        0.25060967
       ],
       [
         -7.6,
         -0.3,
-        0.25072785
+        0.25060967
       ],
       [
         4.0,
         -3.8,
-        0.25072785
+        0.25060967
       ],
       [
         1.9,
         -6.9,
-        0.25072785
+        0.25060967
       ],
       [
         -16.3,
         -11.3,
-        0.25072785
+        0.25060967
       ],
       [
         -4.9,
         7.6,
-        0.25078903
+        0.25067081
       ],
       [
         23.5,
         16.0,
-        0.25079564
+        0.25067743
       ],
       [
         12.6,
         -5.2,
-        0.25079564
+        0.25067743
       ],
       [
         -4.5,
         -1.6,
-        0.25087338
+        0.25075513
       ],
       [
         -7.7,
         2.1,
-        0.25134859
+        0.25123011
       ],
       [
         -20.6,
         -8.4,
-        0.25278463
+        0.25266548
       ],
       [
         -6.1,
         3.4,
-        0.25408308
+        0.25396332
       ],
       [
         -12.4,
         -2.8,
-        0.25408308
+        0.25396332
       ],
       [
         -3.2,
         -10.9,
-        0.25408308
+        0.25396332
       ],
       [
         3.4,
         12.6,
-        0.25408308
+        0.25396332
       ],
       [
         -6.1,
         -1.6,
-        0.25408308
+        0.25396332
       ],
       [
         -2.9,
         9.9,
-        0.25408308
+        0.25396332
       ],
       [
         5.3,
         11.8,
-        0.25408308
+        0.25396332
       ],
       [
         7.6,
         -1.6,
-        0.25415178
+        0.25403199
       ],
       [
         6.8,
         -6.3,
-        0.25415178
+        0.25403199
       ],
       [
         15.8,
         22.5,
-        0.25415178
+        0.25403199
       ],
       [
         -5.6,
         18.9,
-        0.25415178
+        0.25403199
       ],
       [
         3.2,
         -6.3,
-        0.25415178
+        0.25403199
       ],
       [
         -9.4,
         6.7,
-        0.25423056
+        0.25411073
       ],
       [
         5.3,
         -6.3,
-        0.25470709
+        0.25458703
       ],
       [
         -14.4,
         -6.4,
-        0.25471717
+        0.25459711
       ],
       [
         12.5,
         7.0,
-        0.25616739
+        0.25604665
       ],
       [
         2.1,
         1.4,
-        0.25699471
+        0.25687358
       ],
       [
         9.0,
         -1.8,
-        0.2570659
+        0.25694473
       ],
       [
         12.1,
         -10.5,
-        0.25748322
+        0.25736185
       ],
       [
         15.9,
         6.1,
-        0.25748322
+        0.25736185
       ],
       [
         -4.0,
         6.9,
-        0.25748322
+        0.25736185
       ],
       [
         -3.2,
         -15.5,
-        0.25748322
+        0.25736185
       ],
       [
         14.5,
         10.2,
-        0.25748322
+        0.25736185
       ],
       [
         -11.3,
         -2.9,
-        0.25748322
+        0.25736185
       ],
       [
         13.1,
         6.6,
-        0.25748322
+        0.25736185
       ],
       [
         1.9,
         4.0,
-        0.25754604
+        0.25742465
       ],
       [
         -4.9,
         4.9,
-        0.25755284
+        0.25743144
       ],
       [
         -4.1,
         -7.1,
-        0.25755284
+        0.25743144
       ],
       [
         7.0,
         -7.0,
-        0.25755284
+        0.25743144
       ],
       [
         1.0,
         0.0,
-        0.25763267
+        0.25751123
       ],
       [
         9.3,
         -19.3,
-        0.25812068
+        0.25799902
       ],
       [
         -9.3,
         8.2,
-        0.25895431
+        0.25883225
       ],
       [
         -18.9,
         5.2,
-        0.25902604
+        0.25890394
       ],
       [
         -18.5,
         -15.8,
-        0.25959542
+        0.25947306
       ],
       [
         -11.8,
         18.8,
-        0.26043381
+        0.26031105
       ],
       [
         4.6,
         1.4,
-        0.26050595
+        0.26038316
       ],
       [
         -12.0,
         -11.7,
-        0.26058326
+        0.26046043
       ],
       [
         11.2,
         -2.5,
-        0.26092885
+        0.26080586
       ],
       [
         -3.1,
         -7.0,
-        0.26092885
+        0.26080586
       ],
       [
         -13.3,
         6.1,
-        0.26092885
+        0.26080586
       ],
       [
         25.1,
         11.7,
-        0.26092885
+        0.26080586
       ],
       [
         14.0,
         -15.8,
-        0.26092885
+        0.26080586
       ],
       [
         19.5,
         -3.0,
-        0.26092885
+        0.26080586
       ],
       [
         -18.4,
         -2.8,
-        0.26099252
+        0.2608695
       ],
       [
         4.2,
         2.6,
-        0.2609994
+        0.26087638
       ],
       [
         4.7,
         1.7,
-        0.2610803
+        0.26095724
       ],
       [
         9.0,
         14.7,
-        0.26157485
+        0.26145156
       ],
       [
         6.7,
         -6.6,
-        0.26399203
+        0.2638676
       ],
       [
         -6.4,
         -3.8,
-        0.26406515
+        0.26394068
       ],
       [
         12.2,
         25.5,
-        0.2644206
+        0.26429596
       ],
       [
         -8.5,
         -0.5,
-        0.2644206
+        0.26429596
       ],
       [
         -3.6,
         7.4,
-        0.2644206
+        0.26429596
       ],
       [
         1.7,
         1.0,
-        0.2644206
+        0.26429596
       ],
       [
         5.1,
         -11.6,
-        0.2644206
+        0.26429596
       ],
       [
         -7.7,
         -2.5,
-        0.2644206
+        0.26429596
       ],
       [
         1.7,
         -0.1,
-        0.2644206
+        0.26429596
       ],
       [
         -6.6,
         1.5,
-        0.2644206
+        0.26429596
       ],
       [
         25.5,
         -0.7,
-        0.26449209
+        0.26436742
       ],
       [
         17.9,
         -22.2,
-        0.26449209
+        0.26436742
       ],
       [
         1.9,
         9.6,
-        0.26449209
+        0.26436742
       ],
       [
         -0.3,
         11.5,
-        0.26449209
+        0.26436742
       ],
       [
         12.3,
         -2.4,
-        0.26449209
+        0.26436742
       ],
       [
         2.8,
         -14.0,
-        0.26457408
+        0.26444937
       ],
       [
         -3.1,
         -1.1,
-        0.41888994
+        0.4186925
       ],
       [
         6.7,
         -0.7,
-        0.41967512
+        0.4194773
       ],
       [
         -2.0,
         -1.4,
-        0.42103883
+        0.42084037
       ],
       [
         -6.1,
         -7.7,
-        0.42103883
+        0.42084037
       ],
       [
         10.0,
         -16.3,
-        0.42103883
+        0.42084037
       ],
       [
         0.3,
         -9.7,
-        0.42103883
+        0.42084037
       ],
       [
         -7.4,
         0.0,
-        0.42103883
+        0.42084037
       ],
       [
         -10.1,
         -0.8,
-        0.42103883
+        0.42084037
       ],
       [
         12.9,
         14.1,
-        0.42103883
+        0.42084037
       ],
       [
         -4.4,
         -13.2,
-        0.42103883
+        0.42084037
       ],
       [
         -5.5,
         -5.0,
-        0.42114156
+        0.42094306
       ],
       [
         -9.9,
         -6.1,
-        0.42114156
+        0.42094306
       ],
       [
         2.2,
         -12.5,
-        0.42115267
+        0.42095416
       ],
       [
         -9.0,
         -11.1,
-        0.42115267
+        0.42095416
       ],
       [
         14.9,
         15.6,
-        0.42128321
+        0.42108464
       ],
       [
         3.9,
         4.9,
-        0.42208122
+        0.42188227
       ],
       [
         0.2,
         -2.4,
-        0.42449272
+        0.42429263
       ],
       [
         12.3,
         0.0,
-        0.42667316
+        0.42647205
       ],
       [
         4.6,
         6.2,
-        0.42667316
+        0.42647205
       ],
       [
         14.9,
         19.3,
-        0.42667316
+        0.42647205
       ],
       [
         23.2,
         2.2,
-        0.42667316
+        0.42647205
       ],
       [
         3.2,
         15.4,
-        0.42667316
+        0.42647205
       ],
       [
         -0.1,
         3.3,
-        0.42667316
+        0.42647205
       ],
       [
         -10.8,
         3.0,
-        0.42667316
+        0.42647205
       ],
       [
         -5.4,
         11.5,
-        0.42667316
+        0.42647205
       ],
       [
         -0.7,
         11.1,
-        0.42667316
+        0.42647205
       ],
       [
         0.0,
         3.0,
-        0.42677727
+        0.42657611
       ],
       [
         7.0,
         4.7,
-        0.42677727
+        0.42657611
       ],
       [
         -5.9,
         -1.8,
-        0.42678853
+        0.42658736
       ],
       [
         -19.9,
         2.5,
-        0.42692082
+        0.42671958
       ],
       [
         -2.4,
         -2.6,
-        0.4276872
+        0.42748561
       ],
       [
         -11.4,
         -2.4,
-        0.42778874
+        0.42758709
       ],
       [
         1.4,
         0.5,
-        0.43017328
+        0.42997051
       ],
       [
         9.0,
         -24.4,
-        0.4323829
+        0.43217909
       ],
       [
         -5.4,
         -14.2,
-        0.4323829
+        0.43217909
       ],
       [
         -4.6,
         -10.7,
-        0.4323829
+        0.43217909
       ],
       [
         23.0,
         -12.7,
-        0.4323829
+        0.43217909
       ],
       [
         -5.1,
         0.2,
-        0.4323829
+        0.43217909
       ],
       [
         7.7,
         6.4,
-        0.4323829
+        0.43217909
       ],
       [
         3.3,
         9.1,
-        0.4323829
+        0.43217909
       ],
       [
         -2.1,
         17.8,
-        0.4323829
+        0.43217909
       ],
       [
         16.4,
         3.5,
-        0.4323829
+        0.43217909
       ],
       [
         0.2,
         -0.1,
-        0.4324884
+        0.43228454
       ],
       [
         20.9,
         -6.2,
-        0.4324884
+        0.43228454
       ],
       [
         8.0,
         -9.9,
-        0.43249981
+        0.43229594
       ],
       [
         -10.0,
         -5.4,
-        0.43249981
+        0.43229594
       ],
       [
         -8.5,
         -1.0,
-        0.43263386
+        0.43242994
       ],
       [
         1.8,
         12.1,
-        0.43345337
+        0.43324906
       ],
       [
         -2.4,
         0.8,
-        0.43592985
+        0.43572437
       ],
       [
         4.1,
         -1.7,
-        0.43804771
+        0.43784123
       ],
       [
         10.6,
         3.6,
-        0.43816904
+        0.4379625
       ],
       [
         1.5,
         0.6,
-        0.43816904
+        0.4379625
       ],
       [
         3.5,
         -7.7,
-        0.43816904
+        0.4379625
       ],
       [
         2.1,
         -17.2,
-        0.43816904
+        0.4379625
       ],
       [
         19.3,
         -6.1,
-        0.43816904
+        0.4379625
       ],
       [
         3.3,
         -4.7,
-        0.43816904
+        0.4379625
       ],
       [
         0.9,
         7.4,
-        0.43816904
+        0.4379625
       ],
       [
         1.6,
         -1.6,
-        0.43827595
+        0.43806937
       ],
       [
         -4.4,
         7.1,
-        0.43827595
+        0.43806937
       ],
       [
         14.0,
         -4.0,
-        0.43828751
+        0.43808092
       ],
       [
         2.0,
         4.3,
-        0.43828751
+        0.43808092
       ],
       [
         17.7,
         15.6,
-        0.43842336
+        0.43821671
       ],
       [
         2.6,
         1.1,
-        0.43921908
+        0.43901205
       ],
       [
         2.0,
         -19.0,
-        0.43925384
+        0.43904679
       ],
       [
         0.1,
         4.1,
-        0.44176345
+        0.44155522
       ],
       [
         -0.6,
         -3.2,
-        0.44390965
+        0.44370041
       ],
       [
         -17.3,
         25.2,
-        0.44403261
+        0.44382331
       ],
       [
         5.3,
         -0.9,
-        0.44403261
+        0.44382331
       ],
       [
         14.5,
         -15.2,
-        0.44403261
+        0.44382331
       ],
       [
         3.5,
         -3.8,
-        0.44403261
+        0.44382331
       ],
       [
         -1.8,
         13.3,
-        0.44403261
+        0.44382331
       ],
       [
         -7.8,
         0.8,
-        0.44403261
+        0.44382331
       ],
       [
         -4.4,
         4.3,
-        0.44414095
+        0.4439316
       ],
       [
         10.9,
         15.8,
-        0.44414095
+        0.4439316
       ],
       [
         -0.1,
         7.3,
-        0.44415267
+        0.44394331
       ],
       [
         -15.8,
         6.1,
-        0.44415267
+        0.44394331
       ],
       [
         -9.2,
         5.9,
-        0.44429034
+        0.44408092
       ],
       [
         11.0,
         5.6,
-        0.44513192
+        0.44492211
       ],
       [
         16.0,
         -7.7,
-        0.44767512
+        0.44746411
       ],
       [
         -7.2,
         -10.9,
-        0.44985004
+        0.449638
       ],
       [
         -24.6,
         -4.7,
-        0.44997464
+        0.44976254
       ],
       [
         6.9,
         0.0,
-        0.44997464
+        0.44976254
       ],
       [
         5.7,
         5.2,
-        0.44997464
+        0.44976254
       ],
       [
         -10.7,
         -2.6,
-        0.44997464
+        0.44976254
       ],
       [
         4.7,
         7.0,
-        0.44997464
+        0.44976254
       ],
       [
         -2.7,
         6.1,
-        0.44997464
+        0.44976254
       ],
       [
         0.0,
         -7.6,
-        0.44997464
+        0.44976254
       ],
       [
         -3.2,
         -9.3,
-        0.45008444
+        0.44987229
       ],
       [
         -0.9,
         -2.5,
-        0.45009631
+        0.44988415
       ],
       [
         4.9,
         -3.7,
-        0.45009631
+        0.44988415
       ],
       [
         6.1,
         -8.9,
-        0.45023582
+        0.4500236
       ],
       [
         2.6,
         -12.9,
-        0.45105298
+        0.45084037
       ],
       [
         -1.6,
         3.9,
-        0.45108867
+        0.45087605
       ],
       [
         9.5,
         8.5,
-        0.4536659
+        0.45345206
       ],
       [
         -13.2,
         12.4,
-        0.45586993
+        0.45565505
       ],
       [
         2.9,
         -5.7,
-        0.45599619
+        0.45578126
       ],
       [
         9.9,
         -16.2,
-        0.45599619
+        0.45578126
       ],
       [
         4.9,
         -16.4,
-        0.45599619
+        0.45578126
       ],
       [
         -1.8,
         5.7,
-        0.45599619
+        0.45578126
       ],
       [
         -18.5,
         -6.6,
-        0.45599619
+        0.45578126
       ],
       [
         -6.7,
         10.6,
-        0.45599619
+        0.45578126
       ],
       [
         8.7,
         16.7,
-        0.45610746
+        0.45589247
       ],
       [
         -1.2,
         16.5,
-        0.45610746
+        0.45589247
       ],
       [
         1.8,
         3.2,
-        0.45611949
+        0.45590449
       ],
       [
         16.7,
         -3.2,
-        0.45611949
+        0.45590449
       ],
       [
         -5.1,
         -9.4,
-        0.45626087
+        0.45604581
       ],
       [
         -6.1,
         -14.3,
-        0.45707992
+        0.45686447
       ],
       [
         4.5,
         -0.6,
-        0.45718843
+        0.45697294
       ],
       [
         14.5,
         -11.5,
-        0.45973685
+        0.45952015
       ],
       [
         -13.8,
         12.8,
-        0.46209833
+        0.46188051
       ],
       [
         2.6,
         -4.3,
-        0.46209833
+        0.46188051
       ],
       [
         -11.4,
         11.6,
-        0.46209833
+        0.46188051
       ],
       [
         12.4,
         18.4,
-        0.46209833
+        0.46188051
       ],
       [
         4.4,
         -5.4,
-        0.46209833
+        0.46188051
       ],
       [
         10.7,
         -4.3,
-        0.46209833
+        0.46188051
       ],
       [
         10.9,
         3.0,
-        0.46209833
+        0.46188051
       ],
       [
         -18.6,
         -1.1,
-        0.46221108
+        0.46199321
       ],
       [
         17.8,
         1.6,
-        0.46222327
+        0.4620054
       ],
       [
         10.1,
         -4.6,
-        0.46222327
+        0.4620054
       ],
       [
         3.9,
         12.7,
-        0.46236654
+        0.4621486
       ],
       [
         1.2,
         -12.9,
-        0.46324237
+        0.46302402
       ],
       [
         -18.1,
         2.1,
-        0.46588904
+        0.46566944
       ],
       [
         16.3,
         24.1,
-        0.46831917
+        0.46809843
       ],
       [
         -5.2,
         6.2,
-        0.46831917
+        0.46809843
       ],
       [
         -16.3,
         -0.4,
-        0.46831917
+        0.46809843
       ],
       [
         -6.1,
         -2.0,
-        0.46831917
+        0.46809843
       ],
       [
         1.6,
         4.3,
-        0.46831917
+        0.46809843
       ],
       [
         4.2,
         10.7,
-        0.46831917
+        0.46809843
       ],
       [
         2.6,
         -2.9,
-        0.46831917
+        0.46809843
       ],
       [
         1.6,
         3.0,
-        0.46831917
+        0.46809843
       ],
       [
         9.3,
         -7.0,
-        0.46843344
+        0.46821264
       ],
       [
         7.6,
         9.0,
-        0.46843344
+        0.46821264
       ],
       [
         2.7,
         -0.4,
-        0.4684458
+        0.46822499
       ],
       [
         -10.1,
         14.0,
-        0.468591
+        0.46837013
       ],
       [
         -10.3,
         3.5,
-        0.46947862
+        0.46925733
       ],
       [
         -15.9,
         -9.6,
-        0.47216092
+        0.47193836
       ],
       [
         5.6,
         3.0,
-        0.4744548
+        0.47423116
       ],
       [
         -14.5,
         -4.1,
-        0.47458621
+        0.47436251
       ],
       [
         -0.6,
         0.8,
-        0.47458621
+        0.47436251
       ],
       [
         12.5,
         11.0,
-        0.47458621
+        0.47436251
       ],
       [
         7.7,
         -14.4,
-        0.47458621
+        0.47436251
       ],
       [
         -4.7,
         3.0,
-        0.47458621
+        0.47436251
       ],
       [
         5.5,
         1.7,
-        0.47458621
+        0.47436251
       ],
       [
         -2.2,
         9.3,
-        0.47458621
+        0.47436251
       ],
       [
         18.5,
         2.0,
-        0.47470201
+        0.47447826
       ],
       [
         2.9,
         20.9,
-        0.47471453
+        0.47449077
       ],
       [
         -1.4,
         14.5,
-        0.47471453
+        0.47449077
       ],
       [
         1.6,
         -9.6,
-        0.47486168
+        0.47463785
       ],
       [
         -17.5,
         -12.3,
-        0.47576117
+        0.47553692
       ],
       [
         4.1,
         -4.6,
-        0.47847937
+        0.47825383
       ],
       [
         -9.1,
         -10.7,
-        0.48080394
+        0.48057731
       ],
       [
         2.6,
         11.3,
-        0.48093712
+        0.48071042
       ],
       [
         16.2,
         9.7,
-        0.48093712
+        0.48071042
       ],
       [
         13.5,
         -17.1,
-        0.48093712
+        0.48071042
       ],
       [
         -8.1,
         -0.9,
-        0.48093712
+        0.48071042
       ],
       [
         1.4,
         2.9,
-        0.48093712
+        0.48071042
       ],
       [
         7.4,
         -10.8,
-        0.48093712
+        0.48071042
       ],
       [
         -4.6,
         -7.0,
-        0.48093712
+        0.48071042
       ],
       [
         -1.1,
         17.5,
-        0.48105447
+        0.48082772
       ],
       [
         -2.9,
         -2.5,
-        0.48105447
+        0.48082772
       ],
       [
         -3.1,
         -2.5,
-        0.48106715
+        0.4808404
       ],
       [
         1.3,
         -1.5,
-        0.48106715
+        0.4808404
       ],
       [
         -9.1,
         -17.2,
-        0.48121627
+        0.48098944
       ],
       [
         -7.5,
         8.3,
-        0.4821278
+        0.48190055
       ],
       [
         0.8,
         -5.3,
-        0.48488237
+        0.48465382
       ],
       [
         -5.3,
         -8.0,
-        0.48737301
+        0.48714328
       ],
       [
         8.9,
         6.7,
-        0.48737301
+        0.48714328
       ],
       [
         -5.0,
         2.2,
-        0.48737301
+        0.48714328
       ],
       [
         2.8,
         9.6,
-        0.48737301
+        0.48714328
       ],
       [
         -1.2,
         -13.6,
-        0.48737301
+        0.48714328
       ],
       [
         -3.4,
         -0.6,
-        0.48737301
+        0.48714328
       ],
       [
         5.7,
         4.7,
-        0.48737301
+        0.48714328
       ],
       [
         -0.2,
         4.7,
-        0.48749193
+        0.48726214
       ],
       [
         -10.8,
         5.2,
-        0.48749193
+        0.48726214
       ],
       [
         -0.3,
         -5.1,
-        0.48750479
+        0.487275
       ],
       [
         -11.9,
         3.9,
-        0.48750479
+        0.487275
       ],
       [
         9.1,
         -14.6,
-        0.48765589
+        0.48742603
       ],
       [
         -8.0,
         -8.8,
-        0.48857963
+        0.48834933
       ],
       [
         -3.1,
         9.2,
-        0.49108925
+        0.49085778
       ],
       [
         7.8,
         2.9,
-        0.49122528
+        0.49099373
       ],
       [
         -17.2,
         10.1,
-        0.4913743
+        0.49114268
       ],
       [
         -11.5,
         5.1,
-        0.49210061
+        0.49186865
       ],
       [
         13.1,
         2.9,
-        0.49389502
+        0.49366222
       ],
       [
         -11.5,
         3.0,
-        0.49389502
+        0.49366222
       ],
       [
         -7.8,
         -1.7,
-        0.49389502
+        0.49366222
       ],
       [
         -2.9,
         -1.3,
-        0.49389502
+        0.49366222
       ],
       [
         5.0,
         3.4,
-        0.49389502
+        0.49366222
       ],
       [
         -7.0,
         -4.5,
-        0.49389502
+        0.49366222
       ],
       [
         -17.3,
         1.6,
-        0.49389502
+        0.49366222
       ],
       [
         1.3,
         -20.3,
-        0.49401554
+        0.49378268
       ],
       [
         5.9,
         -2.8,
-        0.49402857
+        0.4937957
       ],
       [
         -15.6,
         0.5,
-        0.49402857
+        0.4937957
       ],
       [
         4.2,
         3.1,
-        0.49418169
+        0.49394876
       ],
       [
         9.0,
         -3.1,
-        0.49511779
+        0.49488441
       ],
       [
         11.9,
         6.3,
-        0.49794657
+        0.49771186
       ],
       [
         -11.7,
         12.5,
-        0.50050432
+        0.5002684
       ],
       [
         -3.9,
         7.3,
-        0.50050432
+        0.5002684
       ],
       [
         6.8,
         11.7,
-        0.50050432
+        0.5002684
       ],
       [
         6.9,
         13.9,
-        0.50050432
+        0.5002684
       ],
       [
         11.3,
         -4.7,
-        0.50050432
+        0.5002684
       ],
       [
         5.6,
         -20.9,
-        0.50050432
+        0.5002684
       ],
       [
         -11.4,
         12.1,
-        0.50050432
+        0.5002684
       ],
       [
         -5.6,
         5.7,
-        0.50050432
+        0.5002684
       ],
       [
         -0.9,
         0.7,
-        0.50062644
+        0.50039047
       ],
       [
         -4.5,
         20.7,
-        0.50063965
+        0.50040367
       ],
       [
         2.2,
         2.4,
-        0.50063965
+        0.50040367
       ],
       [
         -12.5,
         2.3,
-        0.50079482
+        0.50055877
       ],
       [
         0.1,
         -3.0,
-        0.50174345
+        0.50150695
       ],
       [
         1.6,
         8.8,
-        0.50461009
+        0.50437223
       ],
       [
         6.9,
         -15.5,
-        0.50720206
+        0.50696298
       ],
       [
         -25.2,
         -4.1,
-        0.50720206
+        0.50696298
       ],
       [
         15.5,
         1.7,
-        0.50720206
+        0.50696298
       ],
       [
         23.1,
         1.2,
-        0.50720206
+        0.50696298
       ],
       [
         -10.4,
         -2.9,
-        0.50720206
+        0.50696298
       ],
       [
         9.4,
         9.3,
-        0.50720206
+        0.50696298
       ],
       [
         -2.5,
         5.7,
-        0.50720206
+        0.50696298
       ],
       [
         4.5,
         -15.8,
-        0.50720206
+        0.50696298
       ],
       [
         12.6,
         4.9,
-        0.5073392
+        0.50710006
       ],
       [
         15.6,
         8.4,
-        0.5073392
+        0.50710006
       ],
       [
         -2.7,
         -1.6,
-        0.5073392
+        0.50710006
       ],
       [
         -9.4,
         -5.6,
-        0.5073392
+        0.50710006
       ],
       [
         9.3,
         7.6,
-        0.5073392
+        0.50710006
       ],
       [
         1.0,
         10.0,
-        0.50749645
+        0.50725724
       ],
       [
         5.3,
         -5.6,
-        0.50845777
+        0.5082181
       ],
       [
         14.2,
         15.1,
-        0.51136277
+        0.51112173
       ],
       [
         -3.1,
         3.7,
-        0.51317667
+        0.51293478
       ],
       [
         0.6,
         -7.4,
-        0.51331204
+        0.51307008
       ],
       [
         2.0,
         -5.0,
-        0.51398943
+        0.51374715
       ],
       [
         0.9,
         -4.5,
-        0.51398943
+        0.51374715
       ],
       [
         -8.3,
         9.2,
-        0.51398943
+        0.51374715
       ],
       [
         -5.9,
         22.0,
-        0.51398943
+        0.51374715
       ],
       [
         6.9,
         -12.8,
-        0.51398943
+        0.51374715
       ],
       [
         -6.5,
         -7.4,
-        0.51398943
+        0.51374715
       ],
       [
         9.1,
         -15.7,
-        0.51398943
+        0.51374715
       ],
       [
         -5.8,
         3.9,
-        0.51411484
+        0.51387251
       ],
       [
         -4.4,
         13.5,
-        0.51411484
+        0.51387251
       ],
       [
         -5.2,
         8.0,
-        0.5141284
+        0.51388606
       ],
       [
         -1.9,
         6.6,
-        0.5141284
+        0.51388606
       ],
       [
         -1.7,
         8.9,
-        0.51428776
+        0.51404535
       ],
       [
         2.5,
         23.7,
-        0.51526194
+        0.51501907
       ],
       [
         -3.9,
         3.2,
-        0.51790862
+        0.5176645
       ],
       [
         -0.4,
         -16.0,
-        0.51805208
+        0.51780789
       ],
       [
         -9.3,
         0.6,
-        0.51820582
+        0.51796156
       ],
       [
         -5.2,
         0.4,
-        0.52002341
+        0.5197783
       ],
       [
         0.1,
         19.1,
-        0.52016745
+        0.51992226
       ],
       [
         -8.6,
         1.1,
-        0.52086762
+        0.52062211
       ],
       [
         9.1,
         -10.4,
-        0.52086762
+        0.52062211
       ],
       [
         -5.5,
         -15.8,
-        0.52086762
+        0.52062211
       ],
       [
         -8.3,
         -1.4,
-        0.52086762
+        0.52062211
       ],
       [
         -3.7,
         -6.4,
-        0.52086762
+        0.52062211
       ],
       [
         -9.8,
         19.3,
-        0.52086762
+        0.52062211
       ],
       [
         6.3,
         13.5,
-        0.52086762
+        0.52062211
       ],
       [
         -11.6,
         13.7,
-        0.52099472
+        0.52074914
       ],
       [
         -14.2,
         -9.6,
-        0.52100846
+        0.52076288
       ],
       [
         16.0,
         17.2,
-        0.52116995
+        0.52092429
       ],
       [
         6.3,
         -1.9,
-        0.52215717
+        0.52191104
       ],
       [
         -10.6,
         -4.7,
-        0.52698236
+        0.52673396
       ],
       [
         -21.3,
         -10.6,
-        0.52712832
+        0.52687985
       ],
       [
         -3.3,
         -3.1,
-        0.52783786
+        0.52758906
       ],
       [
         -8.1,
         -0.5,
-        0.52783786
+        0.52758906
       ],
       [
         13.3,
         9.6,
-        0.52783786
+        0.52758906
       ],
       [
         13.9,
         -10.9,
-        0.52783786
+        0.52758906
       ],
       [
         -5.3,
         -18.0,
-        0.52783786
+        0.52758906
       ],
       [
         9.4,
         -9.1,
-        0.52783786
+        0.52758906
       ],
       [
         4.4,
         -9.5,
-        0.52798058
+        0.52773172
       ],
       [
         -8.3,
         -8.8,
-        0.52798058
+        0.52773172
       ],
       [
         -3.6,
         -17.1,
-        0.52798058
+        0.52773172
       ],
       [
         8.3,
         0.6,
-        0.52798058
+        0.52773172
       ],
       [
         -2.6,
         -11.4,
-        0.52798058
+        0.52773172
       ],
       [
         14.3,
         -10.1,
-        0.52798058
+        0.52773172
       ],
       [
         -10.4,
         5.6,
-        0.52798058
+        0.52773172
       ],
       [
         4.3,
         0.4,
-        0.52814424
+        0.52789529
       ]
     ],
     "description": "Home error, away error, recency weight. Prior two regular seasons, forecasts fitted before each week. Centered in the simulator; not calibrated prediction intervals."
