@@ -61,7 +61,20 @@ test('draft settings change snake turns and roster slots, with usable phone layo
   for(const width of [1440,768,390,320])await layout(page,width);
   if(process.env.DRAFT_SCREENSHOTS){await mkdir(process.env.DRAFT_SCREENSHOTS,{recursive:true});for(const width of [1440,390]){await page.setViewportSize({width,height:1000});await page.screenshot({path:resolve(process.env.DRAFT_SCREENSHOTS,`draft-${width}.png`),fullPage:true});}}
   await page.reload();await ready(page);assert.equal(await page.locator('#draft-SF').inputValue(),'1');assert.equal(await page.locator('#draft-DST').inputValue(),'1');
-  await page.evaluate(()=>{const key='outlierbaseline:draft-calculator:v1',saved=JSON.parse(localStorage.getItem(key));saved.season=2000;localStorage.setItem(key,JSON.stringify(saved));});await page.reload();await ready(page);assert.match(await page.locator('#draft-error').innerText(),/2000/);await page.locator('#draft-reset').click();await page.getByRole('button',{name:'Start new draft',exact:true}).click();assert.equal(await page.locator('#draft-error').isVisible(),false);assert.deepEqual(errors,[]);
+  const key='outlierbaseline:draft-calculator:v1';
+  const originalSeason=await page.evaluate(key=>{
+    const saved=JSON.parse(localStorage.getItem(key)),season=saved.season;
+    saved.season=2000;localStorage.setItem(key,JSON.stringify(saved));return season;
+  },key);
+  await page.reload();await ready(page);
+  const warning=page.locator('#draft-error');
+  assert.match(await warning.innerText(),/2000/);
+  await page.locator('#draft-reset').click();
+  await page.getByRole('button',{name:'Start new draft',exact:true}).click();
+  // Reset happens in the dialog's asynchronous close handler.
+  await warning.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).season,key),originalSeason);
+  assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
 

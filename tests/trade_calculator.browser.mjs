@@ -16,7 +16,11 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();if(server)await new Promise(done=>server.close(done));});
 async function open(path){const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());await page.goto(`${base}/${path}`);return{context,page,errors};}
-async function ready(page){await page.waitForFunction(()=>document.querySelector('#trade-status').textContent.includes('Projections '));}
+async function ready(page){
+ // WebKit may finish the link click before replacing the values page.
+ await page.waitForURL(url=>url.pathname.endsWith('/trade.html'));
+ await page.locator('#trade-status').filter({hasText:/Shared matchup simulation · Projections /}).waitFor();
+}
 async function layout(page,width){await page.setViewportSize({width,height:1000});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}px`);}
 
 import {buildSimulationValues} from '../docs/simulation-values.mjs';
