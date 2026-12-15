@@ -1,15 +1,19 @@
 // Read-only checks of public pages and their first-party assets. No provider APIs.
 import {validateSimulationForecasts} from '../docs/simulation-rankings.mjs';
 import {SIMULATION_VALUE_VERSION} from '../docs/simulation-values.mjs';
+import {validDirectory} from '../docs/player-directory.mjs';
+import {pregameMarket} from '../docs/sportsbook-lines.mjs';
 
 const origin = new URL(process.env.SITE_URL || 'https://outlierbaseline.com/');
 // [club count, minimum regular-season games per club] as in update_sports.py.
 const leagues = {NBA: [30, 75], MLB: [30, 150], NHL: [32, 75], CFB: [266, 11]};
 const sports = new Map(Object.keys(leagues).map(league => [`/data/sports/${league.toLowerCase()}.json`, league]));
+const profiles = new Map(['NFL',...Object.keys(leagues)].map(league => [`/data/players/${league.toLowerCase()}.json`, league]));
 const pending = new Set([
   '/', '/stats.html', '/stats.html?view=leaders', '/game.html',
   '/rankings.html', '/special-teams.html', '/values.html', '/projection.html',
   '/matchup.html', '/trade.html', '/draft.html', '/sports.html', ...sports.keys(),
+  '/players.html', ...profiles.keys(), '/data/players/spreads.json',
   '/survivor.html', '/league.html', '/odds.html', '/data/update_status.json',
   '/data/ranking_inputs.json', '/data/ranking_forecasts.json',
   '/data/simulation_forecasts.json', '/data/simulation_values/index.json',
@@ -80,6 +84,23 @@ function checkLeaders(leaders, data, league) {
 function checkSnapshot(path, data) {
   if (!data || typeof data !== 'object') throw new Error('Expected JSON object or array');
   if (sports.has(path)) checkLeague(data, sports.get(path));
+  if (profiles.has(path)) {
+    const league = profiles.get(path);
+    requireFresh(data.updatedAt, 48, league + " player history");
+    if (!validDirectory(data, league) || (league === 'CFB' &&
+        new Set(data.players.map(p => p.division)).size !== 2)) throw new Error("Incomplete player directory for " + league);
+  }
+  if (path === '/data/players/spreads.json') {
+    requireFresh(data.updatedAt, 16, 'Pregame lines');
+    for (const league of profiles.values()) {
+      const games = data.leagues?.[league];
+      if (!games || typeof games !== 'object' || Array.isArray(games)) throw new Error('Missing markets for ' + league);
+      for (const [id, quote] of Object.entries(games)) {
+        const game = {id, start:quote.start, home:quote.home, away:quote.away};
+        if (!pregameMarket(data,league,game,Date.parse(data.updatedAt))) throw new Error('Invalid spread for ' + league + ' ' + id);
+      }
+    }
+  }
   // Rankings, simulation forecasts and simulated value history publish together.
   if (path === '/data/ranking_forecasts.json') {
     if (data.schema_version !== 1 || Object.keys(data.formats || {}).length !== 12 || data.coverage?.teams !== 32)

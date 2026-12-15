@@ -1,5 +1,5 @@
 const menus = [
-  ["Stats", [[null, [["Game results", "stats.html"], ["League leaders", "stats.html?view=leaders"]]]]],
+  ["Stats", [[null, [["Game results", "stats.html"], ["League leaders", "stats.html?view=leaders"], ["Player profiles", "players.html?league=nfl"]]]]],
   ["Fantasy", [[null, [["Player rankings", "rankings.html"], ["Kickers & D/ST", "special-teams.html"], ["Player values", "values.html"], ["Trade calculator", "trade.html"], ["Draft calculator", "draft.html"]]]]],
   ["Labs", [
     ["Projection Lab", [["Player age & scoring", "projection.html"], ["Draft capital map", "projection.html#round-map-heading"]]],
@@ -14,13 +14,15 @@ if (header) {
   const leagues = ["NFL", "NBA", "MLB", "NHL", "CFB"];
   const requested = new URLSearchParams(location.search).get("league")?.toUpperCase();
   const query = requested === "CFL" ? "CFB" : requested;
-  const current = page === "sports.html" ? (leagues.slice(1).includes(query) ? query : "NBA") : "NFL";
+  const current = page === "players.html" && leagues.includes(query) ? query :
+    page === "sports.html" ? (leagues.slice(1).includes(query) ? query : "NBA") : "NFL";
   const switcher = document.createElement("nav");
   switcher.className = "league-switcher";
   switcher.setAttribute("aria-label", "Sports leagues");
   for (const league of leagues) {
     const link = document.createElement("a");
-    link.href = league === "NFL" ? "./" : "sports.html?league=" + league.toLowerCase();
+    link.href = page === "players.html" ? "players.html?league=" + league.toLowerCase()
+      : league === "NFL" ? "./" : "sports.html?league=" + league.toLowerCase();
     link.textContent = league === "CFB" ? "College Football" : league;
     if (league === current) link.setAttribute("aria-current", "true");
     switcher.append(link);

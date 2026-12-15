@@ -66,6 +66,8 @@ async function open(t, data, query = "", {unavailable = false, loading = false, 
   const gate = new Promise(resolve => { state.release = resolve; });
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());
+    if (url.origin === base && url.pathname === "/data/players/spreads.json")
+      return route.fulfill({json:{schemaVersion:1, leagues:{}, sources:[], updatedAt:state.data.updatedAt}});
     if (url.origin === base && url.pathname === "/data/sports/" + data.league.toLowerCase() + ".json") {
       state.requests++;
       if (loading) await gate;
@@ -207,7 +209,8 @@ test("FBS and FCS games, school links, records and leaders follow the selected s
   assert.equal(await count.textContent(), "14 games");
   assert.equal(await cross.count(), 1);
   assert.equal(await page.locator("#leaders-rows th").textContent(), "FBS Player");
-  assert.equal(await page.locator("#leaders-rows a").getAttribute("href"), "sports.html?league=cfb&team=a");
+  assert.equal(await page.locator("#leaders-rows th a").getAttribute("href"), "players.html?league=cfb&player=1");
+  assert.equal(await page.locator("#leaders-rows td a").getAttribute("href"), "sports.html?league=cfb&team=a");
   await cross.getByRole("link", {name:"River College (FCS)"}).click();
   await ready(page);
   assert.equal(new URL(page.url()).search, "?league=cfb&division=fcs&team=d");
@@ -228,7 +231,8 @@ test("FBS and FCS games, school links, records and leaders follow the selected s
   assert.equal(await page.locator("#sports-table tbody tr").count(), 3);
   assert.equal(await page.locator("#sports-official a").first().getAttribute("href"), "https://www.ncaa.com/scoreboard/football/fcs");
   assert.match(await page.locator("#leaders-scope").textContent(), /FCS · 2026 ESPN season totals/);
-  assert.deepEqual(await page.locator("#leaders-rows a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+  assert.equal(await page.locator("#leaders-rows th a").first().getAttribute("href"), "players.html?league=cfb&division=fcs&player=2");
+  assert.deepEqual(await page.locator("#leaders-rows td a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
     ["sports.html?league=cfb&division=fcs&team=e", "sports.html?league=cfb&division=fcs&team=d"]);
   await page.selectOption("#sports-group", "Valley Conference");
   assert.equal(await page.locator("#sports-table tbody tr").count(), 2);
@@ -239,7 +243,7 @@ test("FBS and FCS games, school links, records and leaders follow the selected s
   assert.equal(await page.locator("#sports-group").inputValue(), "Valley Conference");
   await page.click("#sports-reset");
   assert.equal(new URL(page.url()).search, "?league=cfb&division=fcs");
-  await page.locator("#leaders-rows a").first().click();
+  await page.locator("#leaders-rows td a").first().click();
   await ready(page);
   assert.equal(await page.locator("#team-heading").textContent(), "River State");
   await page.locator("#college-division [data-division=fbs]").click();
@@ -463,7 +467,7 @@ test("published sports data renders on narrow and wide screens", async t => {
           [row.cells[1].textContent, row.cells[2].textContent, Number(row.cells[3].textContent.replaceAll(",", ""))]));
         assert.deepEqual(rendered, category.rows.map(p => [p.name, p.team, p.value]), key + " " + category.label);
         if (division) {
-          const links = await page.locator("#leaders-rows a").evaluateAll(nodes => nodes.map(link => new URL(link.href).search));
+          const links = await page.locator("#leaders-rows td a").evaluateAll(nodes => nodes.map(link => new URL(link.href).search));
           const base = division === "fcs" ? "?league=cfb&division=fcs&team=" : "?league=cfb&team=";
           assert.deepEqual(links, category.rows.map(row => base + row.teamId), division + " " + category.label);
         }

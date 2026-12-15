@@ -117,13 +117,17 @@ test("public pages omit My leagues, keep saved league data and reserve Fantasy t
       assert.equal(response.status(), 200, name);
       await page.locator(".league-switcher").waitFor();
       assert.deepEqual(await page.locator(".league-switcher a").allTextContents(), ["NFL", "NBA", "MLB", "NHL", "College Football"]);
-      assert.equal(await page.locator(".league-switcher a").last().getAttribute("href"), "sports.html?league=cfb");
+      assert.equal(await page.locator(".league-switcher a").last().getAttribute("href"),
+        name === "players.html" ? "players.html?league=cfb" : "sports.html?league=cfb");
       assert.equal(await page.getByRole("link", {name: /My leagues|Try a local league setup/i}).count(), 0, name);
       const prototypeLinks = await page.locator("a[href], script[src], link[href]").evaluateAll(elements => elements
         .map(element => element.getAttribute("href") || element.getAttribute("src"))
         .filter(value => /(?:fantasy\.(?:html|js|css)|fantasy-leagues\.mjs)(?:[?#]|$)/i.test(value)));
       assert.deepEqual(prototypeLinks, [], `${name} has no prototype links or assets`);
-      if (name === "sports.html") {
+      if (name === "players.html") {
+        assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores","Leaders","Matchups","Players"]);
+        assert.equal(await page.locator(".lab-navigation, .topnav").count(), 0);
+      } else if (name === "sports.html") {
         assert.equal(await page.locator(".lab-navigation, .lab-nav-menu, .topnav").count(), 0);
         assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores & schedule", "Leaders", "Standings", "Teams"]);
         assert.equal(await page.getByRole("link", {name:/Labs|Fantasy|Rankings|Calculator/i}).count(), 0);
@@ -288,10 +292,11 @@ test("mobile navigation preserves the link through pointerdown and null-relatedT
   } finally { await context.close(); }
 });
 
-test("mobile navigation follows all 16 native destinations with actual taps", async () => {
+test("mobile navigation follows all 17 native destinations with actual taps", async () => {
   const destinations = [
     ["Stats", "Game results", "stats.html"],
     ["Stats", "League leaders", "stats.html?view=leaders", "/stats.html"],
+    ["Stats", "Player profiles", "players.html?league=nfl"],
     ["Fantasy", "Player rankings", "rankings.html"],
     ["Fantasy", "Kickers & D/ST", "special-teams.html"],
     ["Fantasy", "Player values", "values.html"],
@@ -324,6 +329,13 @@ test("mobile navigation follows all 16 native destinations with actual taps", as
       assert.equal(await link.getAttribute("href"), href, `${name} keeps its native href`);
       await link.tap();
       await page.waitForURL(new URL(href, base + start).href);
+      if (href.startsWith("players.html")) {
+        await page.locator("#player-name").waitFor();
+        assert.equal(await page.locator(".league-switcher [aria-current]").textContent(), "NFL");
+        assert.equal(await page.locator(".sports-nav [aria-current]").textContent(), "Players");
+        assert.deepEqual(errors, []);
+        continue;
+      }
       await page.locator(".lab-navigation").waitFor(); await waitForMobileMenu(page, false);
       assert.equal(await page.locator("#site-nav-links").isVisible(), false, `${name} closes the panel`);
       assert.equal(await page.locator(".lab-navigation details[open]").count(), 0, `${name} closes its group`);
@@ -529,7 +541,7 @@ test("homepage header Explore tools link scrolls and focuses its section using t
     const section = page.locator("#explore"), bounds = await page.locator("#explore-heading").boundingBox();
     assert.ok(bounds.y >= -1 && bounds.y + bounds.height <= 1001, "The tools section heading is visible after the jump");
     assert.deepEqual(await section.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
-      ["matchup.html", "rankings.html", "values.html", "trade.html", "draft.html", "special-teams.html", "projection.html", "survivor.html", "league.html", "stats.html", "odds.html"], "All published tools remain available at the jump target");
+      ["matchup.html", "rankings.html", "values.html", "trade.html", "draft.html", "special-teams.html", "projection.html", "survivor.html", "league.html", "stats.html", "players.html", "odds.html"], "All published tools remain available at the jump target");
   } finally { await context.close(); }
 });
 

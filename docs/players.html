@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102746">
+  <meta name="description" content="Find NFL, NBA, MLB, NHL, FBS and FCS players and compare their recorded stats season by season.">
+  <title>Player profiles | OutlierBaseline</title>
+  <script src="theme.js?v=20261215-navy1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261215-navy1">
+  <link rel="stylesheet" href="site-nav.css?v=20261215-players1">
+  <link rel="stylesheet" href="sports.css?v=20261215-players1">
+  <link rel="stylesheet" href="players.css?v=20261215-players1">
+  <link rel="stylesheet" href="theme.css?v=20261215-navy1">
+</head>
+<body class="sports-page player-page">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="OutlierBaseline home"><span class="brand-mark" aria-hidden="true">OB</span><span><strong>OutlierBaseline</strong><small>Be an Outlier. Know your Baseline.</small></span></a>
+    <nav class="sports-nav" aria-label="League sections"><a id="results-link" href="stats.html">Scores</a><a id="leaders-link" href="stats.html?view=leaders">Leaders</a><a id="matchups-link" href="odds.html">Matchups</a><a href="#directory" aria-current="page">Players</a></nav>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <header class="sports-heading">
+      <div><p id="context" class="sports-kicker">Season statistics</p><h1>Player profiles</h1></div>
+      <div class="sports-update">
+        <nav id="college-division" aria-label="College football subdivision" hidden>
+          <a data-division="fbs" href="players.html?league=cfb">FBS</a><a data-division="fcs" href="players.html?league=cfb&amp;division=fcs">FCS</a>
+        </nav>
+        <p id="freshness" role="status">Loading player history…</p>
+        <button id="retry" hidden>Try again</button>
+      </div>
+    </header>
+    <div class="player-layout" id="content" hidden>
+      <section id="directory" aria-label="Find a player" tabindex="-1">
+        <label for="find">Find a player</label>
+        <input id="find" type="search" placeholder="Name or team" autocomplete="off">
+        <div class="player-filters">
+          <label><span id="team-label">Latest team</span><select id="team"></select></label>
+          <label>Position<select id="position"></select></label>
+        </div>
+        <div class="list-heading"><p id="count" role="status"></p><button type="button" id="clear">Clear filters</button></div>
+        <nav id="people" aria-label="Player directory"></nav>
+        <button id="more" type="button" hidden>Show more players</button>
+      </section>
+      <article id="profile" tabindex="-1" aria-labelledby="player-name">
+        <a class="back" href="#directory">↑ Find another player</a>
+        <p class="sports-kicker" id="player-context"></p>
+        <h2 id="player-name"></h2>
+        <div class="profile-meta"><span id="bio"></span><a id="schedule" hidden>Team schedule →</a></div>
+        <div id="history" hidden>
+          <section class="comparison" aria-labelledby="trend-heading">
+            <div class="trend-header"><h3 id="trend-heading">Season comparison</h3><select id="metric" aria-label="Choose a statistic"></select></div>
+            <div id="chart"></div>
+          </section>
+          <div class="profile-tables" id="tables"></div>
+          <p class="sports-note" id="coverage"></p>
+        </div>
+      </article>
+    </div>
+    <noscript>Enable JavaScript to search the player directory.</noscript>
+  </main>
+  <footer data-compact="true"><strong>OutlierBaseline</strong><p id="source"></p></footer>
+  <script type="module" src="site-nav.js?v=20261215-players1"></script>
+  <script type="module" src="players.js?v=20261215-players1"></script>
+</body>
+</html>

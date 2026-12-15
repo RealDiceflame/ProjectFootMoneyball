@@ -86,8 +86,11 @@
 #leaders-table :is(th,td):first-child { color: var(--muted); text-align: center; }
 #leaders-table :is(th,td):nth-child(2) { width: 60%; white-space: normal; overflow-wrap: anywhere; }
 #leaders-table :is(th,td):nth-child(3) { min-width: 4.25rem; white-space: normal; overflow-wrap: anywhere; }
-#leaders-table td:has(a) { padding-block: 0; }
-#leaders-table td a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-underline-offset: 3px; }
+#leaders-table :is(th,td):has(a) { padding-block: 0; }
+#leaders-table a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-underline-offset: 3px; }
+#leaders-table th a { text-decoration-color: var(--line-strong); }
+#player-directory, .team-profiles { display: inline-flex; min-height: 44px; align-items: center; font-size: 15px; font-weight: 750; color: var(--blue); }
+.team-profiles { margin-left: 16px; }
 #leaders-table :is(th,td):last-child { text-align: right; font-weight: 800; }
 #leaders-table tbody tr[data-rank="1"] { color: var(--accent); background: var(--accent-tint); }
 #leaders .leaders-meta { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; margin-block: 4px; }

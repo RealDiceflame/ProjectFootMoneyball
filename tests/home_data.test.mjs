@@ -174,6 +174,7 @@ test("homepage copy keeps the approved tool destinations, metadata, labels and s
     ["survivor.html", "Matchups & Survivor ↗", "Simulate matchups and plan survivor picks."],
     ["league.html", "League simulations ↗", "Explore possible season, playoff and Super Bowl outcomes."],
     ["stats.html", "Game results & stats ↗", "Review recorded box scores and season or weekly leaders."],
+    ["players.html", "Player profiles ↗", "Search players and compare stats across seasons."],
     ["odds.html", "Weekly odds ↗", "Compare available odds, market prices and spreads."],
   ]);
   assert.match(html, /class="home-feature-link" href="matchup\.html">Simulate a game/);

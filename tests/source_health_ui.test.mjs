@@ -15,7 +15,7 @@ class Element {
 function script(name, globals = {}) {
   const nodes = new Map();
   const document = {querySelector(selector) { if (!nodes.has(selector)) nodes.set(selector, new Element()); return nodes.get(selector); }, createElement: tag => new Element(tag)};
-  const context = vm.createContext({document, Date, startAutoRefresh() {}, ...globals});
+  const context = vm.createContext({document, Date, startAutoRefresh() {}, watchMarkets() {}, ...globals});
   const source = readFileSync(new URL(`../docs/${name}`, import.meta.url), "utf8").replace(/^import\s[\s\S]*?;\r?\n/gm, "");
   new vm.Script(source).runInContext(context);
   return context;
