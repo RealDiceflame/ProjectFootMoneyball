@@ -4,7 +4,7 @@ import {SIMULATION_VALUE_VERSION} from '../docs/simulation-values.mjs';
 
 const origin = new URL(process.env.SITE_URL || 'https://outlierbaseline.com/');
 // [club count, minimum regular-season games per club] as in update_sports.py.
-const leagues = {NBA: [30, 75], MLB: [30, 150], NHL: [32, 75], CFL: [9, 18]};
+const leagues = {NBA: [30, 75], MLB: [30, 150], NHL: [32, 75], CFB: [266, 11]};
 const sports = new Map(Object.keys(leagues).map(league => [`/data/sports/${league.toLowerCase()}.json`, league]));
 const pending = new Set([
   '/', '/stats.html', '/stats.html?view=leaders', '/game.html',
@@ -24,11 +24,17 @@ function requireFresh(timestamp, hours, name) {
 function checkLeague(data, league) {
   const [teamCount, minimum] = leagues[league];
   if (data.schemaVersion !== 1 || data.league !== league || !data.season ||
-      !Array.isArray(data.teams) || data.teams.length !== teamCount || !Array.isArray(data.games))
+      !Array.isArray(data.teams) || !Array.isArray(data.games))
     throw new Error(`Incomplete ${league} publication`);
   requireFresh(data.updatedAt, 8, league);
+  // Schools outside Division I appear on schedules as opponents only.
+  const members = data.teams.filter(t => league !== 'CFB' || t.fbs || t.fcs);
+  if (league === 'CFB' && (data.teams.some(t => typeof t.fbs !== 'boolean' || typeof t.fcs !== 'boolean' || (t.fbs && t.fcs)) ||
+      members.filter(t => t.fbs).length !== 138 || members.filter(t => t.fcs).length !== 128))
+    throw new Error('Invalid college football subdivisions');
   const clubs = new Map(data.teams.map(team => [team.id, 0]));
-  if (clubs.size !== teamCount || data.teams.some(team => !team.id || !team.name || !team.abbr))
+  if (members.length !== teamCount) throw new Error(`Incomplete ${league} publication`);
+  if (clubs.size !== data.teams.length || data.teams.some(team => !team.id || !team.name || !team.abbr))
     throw new Error(`Invalid ${league} team directory`);
   const ids = new Set();
   for (const game of data.games) {
@@ -41,11 +47,27 @@ function checkLeague(data, league) {
     if (game.phase === 'regular')
       for (const club of [game.home, game.away]) clubs.set(club, clubs.get(club) + 1);
   }
-  if (Math.min(...clubs.values()) < minimum) throw new Error(`Incomplete ${league} schedule`);
+  if (members.some(t => clubs.get(t.id) < (league === 'CFB' && t.fcs ? 10 : minimum)))
+    throw new Error(`Incomplete ${league} schedule`);
+  if (league === 'CFB') {
+    checkLeaders(data.leaders, data, 'FBS');
+    checkLeaders(data.fcsLeaders, data, 'FCS');
+  } else checkLeaders(data.leaders, data, league);
+}
+
+function checkLeaders(leaders, data, league) {
   // Early-season schedules can precede the first qualifying player results.
-  const leaders = data.leaders;
+  const college = data.league === 'CFB';
+  if (college && !leaders && data.games.some(game => game.status === 'final' && game.phase === 'regular'))
+    throw new Error(`Missing ${league} player leaders`);
   if (leaders != null) {
     requireFresh(leaders.updatedAt, 8, league + ' leaderboard');
+    if (college) {
+      const teams = new Map(data.teams.filter(t => t[league.toLowerCase()]).map(t => [t.id, t.abbr]));
+      if (leaders.categories?.length !== 10 || leaders.categories.some(c => !Array.isArray(c.rows) ||
+          c.rows.some(row => teams.get(row.teamId) !== row.team)))
+        throw new Error(`Invalid ${league} school or leaderboard`);
+    }
     if (leaders.season !== data.season || !Array.isArray(leaders.categories) || leaders.categories.length < 3 ||
         !leaders.categories.every(c => c.label && c.unit && Array.isArray(c.rows) && c.rows.length === 10 &&
           new Set(c.rows.map(row => row.id)).size === 10 &&

@@ -7,7 +7,7 @@ import {
 import { historyAnalytics, historyRows, historyWindow } from "./player-history.mjs?v=20261118-history1";
 import { mergeSpecialTeams, specialTeamRows } from "./live-board.mjs";
 import { applyProjectionModel, projectionSummary } from "./projection-model.mjs?v=20261120-defenders2";
-import {startAutoRefresh, fetchSnapshot, snapshotSignature, preserveView} from "./auto-refresh.mjs?v=20260927-refresh1";
+import {startAutoRefresh, fetchSnapshot, snapshotSignature, preserveView} from "./auto-refresh.mjs?v=20261215-scroll1";
 import {validateRankings, validateReports, validateHistory, validateSpecialTeams} from "./snapshot-validation.mjs?v=20260927-refresh1";
 import {classifyInjury} from "./injury-status.mjs?v=20260927-refresh1";
 import {observeBoardColumns} from "./board-layout.mjs?v=20260928-layout1";

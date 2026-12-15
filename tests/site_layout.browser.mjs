@@ -265,7 +265,7 @@ for (const [name, ready, route] of pages) test(`${name}: responsive layout and r
         assert.equal(editorial.readable, true, `News headlines wrap without clipping at every width: ${JSON.stringify(editorial.clippedHeadlines)}`);
         assert.equal(editorial.updatesReadable, true, "Compact announcements keep their copy and links fully visible");
         assert.deepEqual(await page.locator(".home-updates article h3").allTextContents(),
-          ["NBA, MLB, NHL and CFL scoreboards", "Trade calculator", "Draft calculator", "League simulations", "Player history and draft analysis"], "Published tools are announced in release order");
+          ["NBA, MLB, NHL and college football scoreboards", "Trade calculator", "Draft calculator", "League simulations", "Player history and draft analysis"], "Published tools are announced in release order");
         assert.deepEqual(await page.locator(".home-updates article a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
           ["sports.html?league=nba", "trade.html", "draft.html", "league.html#bracket-heading", "projection.html"], "Announcements use the approved destinations without a draft-round jump");
         assert.deepEqual(await page.locator(".home-updates article a").allTextContents(),

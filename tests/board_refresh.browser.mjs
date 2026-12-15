@@ -206,6 +206,22 @@ test("rankings labels partial scoring estimates across formats and clears the no
   } finally { await context.close(); }
 });
 
+test("refresh restores the reading position immediately under smooth scrolling", async () => {
+  const {page, context} = await open("rankings.html");
+  try {
+    await page.locator("#table-body tr").first().waitFor();
+    const restored = await page.evaluate(async () => {
+      const {preserveView} = await import("./auto-refresh.mjs");
+      document.documentElement.style.scrollBehavior = "smooth";
+      window.scrollTo({top: 200, behavior: "instant"});
+      // Simulate a layout adjustment during a table refresh.
+      preserveView(() => window.scrollTo({top: 240, behavior: "instant"}));
+      return window.scrollY;
+    });
+    assert.equal(restored, 200);
+  } finally { await context.close(); }
+});
+
 test("rankings refresh preserves room settings, search, filters, sort, drafted state and imported personal ADP", async () => {
   const board = await open("rankings.html"), {page, context, values, errors} = board;
   try {

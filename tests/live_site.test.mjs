@@ -24,6 +24,7 @@ async function runMonitor(t, change = () => {}) {
       if (path.startsWith('/data/sports/')) {
         data.updatedAt = hoursAgo(1);
         if (data.leaders) data.leaders.updatedAt = hoursAgo(1);
+        if (data.fcsLeaders) data.fcsLeaders.updatedAt = hoursAgo(1);
       }
       if (path === '/data/ranking_forecasts.json') {
         data.generated_at = hoursAgo(1);
@@ -55,7 +56,7 @@ test('monitor checks public calculators, workers, models and league files withou
     'matchup-simulation.mjs', 'trade-calculator.mjs', 'draft-calculator.mjs', 'sport-standings.mjs',
     'forecast-fixtures.mjs', 'ranking-model.mjs', 'defender-model.mjs', 'simulation-rankings.mjs',
     'simulation-values.mjs', 'data/simulation_forecasts.json', 'data/simulation_values/index.json',
-    ...['nba', 'nhl', 'mlb', 'cfl'].map(league => `data/sports/${league}.json`)])
+    ...['nba', 'nhl', 'mlb', 'cfb'].map(league => `data/sports/${league}.json`)])
     assert.ok(requests.has('/' + path), path);
   assert.ok(!requests.has('/data/simulation_inputs.json'));
   assert.match(stdout, /0 failure\(s\)/);
@@ -64,9 +65,11 @@ test('monitor checks public calculators, workers, models and league files withou
 test('monitor alerts on stale player results even when game results are fresh', async t => {
   await assert.rejects(runMonitor(t, (path, data) => {
     if (data.league === 'NHL') data.leaders = {updatedAt: hoursAgo(9)};
+    if (data.league === 'CFB') data.fcsLeaders = {updatedAt: hoursAgo(9)};
     if (data.league === 'MLB') data.leaders = {updatedAt: hoursAgo(1), season: data.season, categories: []};
   }), error => {
     assert.match(error.stderr, /NHL leaderboard is stale/);
+    assert.match(error.stderr, /FCS leaderboard is stale/);
     assert.match(error.stderr, /Incomplete MLB player leaders/);
     return true;
   });
@@ -77,13 +80,13 @@ test('monitor reports independent schedule and simulation publication failures t
     if (data.league === 'NBA') data.updatedAt = hoursAgo(9);
     if (data.league === 'MLB') data.league = 'NBA';
     if (data.league === 'NHL') data.teams.pop();
-    if (data.league === 'CFL') data.games = [];
+    if (data.league === 'CFB') data.games = [];
     if (path === '/data/simulation_forecasts.json') data.evidence_generated_at = hoursAgo(37);
     if (path === '/data/simulation_values/index.json') data.snapshots.at(-1).as_of = hoursAgo(37);
   }), error => {
     assert.equal(error.code, 1);
     for (const reason of ['NBA is stale', 'Incomplete MLB publication', 'Incomplete NHL publication',
-      'Incomplete CFL schedule', 'Simulation input snapshot is stale', 'Incomplete simulated player value history'])
+      'Incomplete CFB schedule', 'Simulation input snapshot is stale', 'Incomplete simulated player value history'])
       assert.ok(error.stderr.includes(reason), error.stderr);
     return true;
   });

@@ -20,6 +20,10 @@
 .sports-update { max-width: 40ch; text-align: right; }
 .sports-update button { margin-top: 8px; }
 .sports-update .delayed { color: var(--warning); font-weight: 650; }
+#college-division { display: inline-grid; grid-template-columns: repeat(2,minmax(82px,1fr)); padding: 3px; gap: 4px; border: 1px solid var(--edge); border-radius: 10px; background: var(--raised); margin-bottom: 6px; }
+#college-division a { display: grid; place-items: center; min-height: 44px; border-radius: 6px; font-size: 15px; font-weight: 800; letter-spacing: .05em; text-decoration: none; }
+#college-division a:hover { background: var(--field); }
+#college-division a[aria-current] { background: var(--accent); color: var(--on-accent); }
 .sports-controls { display: flex; gap: 12px 16px; flex-wrap: wrap; align-items: end; padding: 16px 0 20px; border-bottom: 1px solid var(--line-strong); }
 .sports-page main label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 650; min-width: 0; }
 .sports-controls label { flex: 1 1 150px; }
@@ -47,7 +51,7 @@
 .sports-game > header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; padding-bottom: 9px; margin-bottom: 4px; color: var(--muted); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .sports-game-state { color: var(--accent); font-weight: 800; }
 .sports-game-team { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; }
-.sports-game-team > a { display: flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; font-size: 14px; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+.sports-game-team > :is(a,.sports-opponent) { display: flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; font-size: 14px; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
 .sports-abbr { display: inline-block; flex: none; min-width: 38px; padding: 4px 5px; background: var(--raised); border-radius: 4px; font-size: 11px; text-align: center; font-weight: 800; }
 .sports-game-team .sports-result { text-align: right; font-size: 19px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .sports-winner { font-weight: 800; }
@@ -62,11 +66,17 @@
 .sports-page .sports-scroll th:first-child { text-align: left; white-space: normal; width: 100%; }
 .sports-page .sports-scroll tbody th { font-size: 14px; font-weight: 600; padding-block: 0; }
 .sports-page .sports-scroll tbody th a { display: flex; align-items: center; min-height: 44px; gap: 10px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-.sports-scroll tbody th a span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.sports-scroll tbody th a span { flex: 0 0 2ch; text-align: right; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 500; }
+.college-football .sports-scroll tbody th a span { flex-basis: 3ch; }
 .sports-page .sports-scroll tbody tr:has(a[aria-current]) > * { color: var(--accent); background: var(--accent-tint); }
 .sports-page .sports-scroll tbody tr:has(a[aria-current]) a { color: var(--accent); font-weight: 800; }
 .sports-page .sports-scroll tbody a:focus-visible { outline-offset: -2px; }
 .sports-page .sports-scroll td:last-child { font-weight: 800; }
+.sports-page.college-football #group-label { display: grid; gap: 5px; width: 100%; }
+.sports-page.college-football #group-label select { width: 100%; max-width: none; }
+.sports-page .college-standings { max-height: min(80vh, 68rem); }
+.sports-page .college-standings thead { position: sticky; top: 0; }
+.sports-abbr small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
 #leaders { margin-top: 26px; padding-top: 20px; border-top: 2px solid var(--line-strong); }
 #leaders label { display: flex; align-items: center; gap: 8px; max-width: 100%; }
 #leaders-category { width: auto; }
@@ -76,6 +86,8 @@
 #leaders-table :is(th,td):first-child { color: var(--muted); text-align: center; }
 #leaders-table :is(th,td):nth-child(2) { width: 60%; white-space: normal; overflow-wrap: anywhere; }
 #leaders-table :is(th,td):nth-child(3) { min-width: 4.25rem; white-space: normal; overflow-wrap: anywhere; }
+#leaders-table td:has(a) { padding-block: 0; }
+#leaders-table td a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-underline-offset: 3px; }
 #leaders-table :is(th,td):last-child { text-align: right; font-weight: 800; }
 #leaders-table tbody tr[data-rank="1"] { color: var(--accent); background: var(--accent-tint); }
 #leaders .leaders-meta { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; margin-block: 4px; }
@@ -107,6 +119,8 @@
   .sports-team-summary dl { gap: 12px 20px; }
 }
 @media (max-width: 540px) {
+  .college-football .sports-update { width: 100%; max-width: none; }
+  #college-division { display: grid; }
   .sports-page .sports-nav:has(#leaders-link:not([hidden])) a span { display: none; }
   #leaders-table :is(th,td) { padding: 9px 5px; }
   #leaders label { width: 100%; align-items: stretch; flex-direction: column; gap: 5px; }

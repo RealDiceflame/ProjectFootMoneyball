@@ -22,7 +22,8 @@ export function preserveView(update, containers = []) {
     replacement?.focus({preventScroll: true});
   }
   positions.forEach(([element, top, left]) => {element.scrollTop = top; element.scrollLeft = left;});
-  window.scrollTo(pageX, pageY);
+  // The site's smooth link scrolling must not animate a background refresh.
+  window.scrollTo({left: pageX, top: pageY, behavior: "instant"});
 }
 
 export function startAutoRefresh(refresh, {

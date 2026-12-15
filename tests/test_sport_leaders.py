@@ -42,6 +42,36 @@ def test_early_season_has_no_guessed_leaders():
     assert "leaders" not in board
 
 
+@pytest.mark.parametrize("broken", ["FBS", "FCS"])
+def test_college_leaders_recover_independently_and_reject_wrong_subdivision(broken):
+    # Schools can share an abbreviation. The team ID must also match.
+    teams = [{"id": "1", "abbr": "A", "fbs": True, "fcs": False},
+             {"id": "2", "abbr": "A", "fbs": False, "fcs": True}]
+    board = {**schedule(), "league": "CFB", "season": "2026", "teams": teams}
+    saved = deepcopy(board)
+
+    def college(division, year):
+        table = fetch("NBA", year)
+        for category in table["categories"]:
+            for row in category["rows"]:
+                row.update(teamId="1" if division == "FBS" else "2", name=division + row["name"])
+        return table
+
+    assert refresh_leaders(saved, None, fetch=college)
+
+    def wrong(division, year):
+        result = college("FCS" if broken == "FBS" else "FBS", year)
+        result["categories"][0]["rows"][0]["name"] = "Updated"
+        return result
+
+    assert not refresh_leaders(board, saved, fetch=wrong)
+    for division, field in [("FBS", "leaders"), ("FCS", "fcsLeaders")]:
+        if division == broken:
+            assert board[field] == saved[field]
+        else:
+            assert board[field]["categories"][0]["rows"][0]["name"] == "Updated"
+
+
 @pytest.mark.parametrize("change", [{"value": -1}, {"value": float("nan")}, {"value": 20},
                                     {"value": True}, {"team": ""}, {"name": " "}, {"id": "0"}])
 def test_bad_player_data_cannot_replace_previous_table(change):

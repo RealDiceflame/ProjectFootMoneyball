@@ -76,13 +76,27 @@ def test_conflicting_results_are_rejected():
             merge_game(by_id, {**game, **edit})
 
 
-@pytest.mark.parametrize("league,month", [("NBA", 10), ("NHL", 10), ("CFL", 5), ("MLB", 3)])
+@pytest.mark.parametrize("league,month", [("NBA", 10), ("NHL", 10), ("CFB", 8), ("MLB", 3)])
 def test_rollover_and_published_snapshots(league, month):
     assert season_year(league, date(2027, month - 1, 28)) == 2026
     assert season_year(league, date(2027, month, 1)) == 2027
     board = json.loads((SPORTS / (league.lower() + ".json")).read_text(encoding="utf8"))
-    assert len(board["teams"]) == TEAM_COUNTS[league]
+    assert sum(league != "CFB" or t["fbs"] or t["fcs"] for t in board["teams"]) == TEAM_COUNTS[league]
     validate(board, league)
+
+
+def test_college_requires_both_subdivisions_and_complete_schedules():
+    board = json.loads((SPORTS / "cfb.json").read_text(encoding="utf8"))
+    fcs = next(t for t in board["teams"] if t["fcs"])
+    missing = [g for g in board["games"] if fcs["id"] not in (g["home"], g["away"])]
+    with pytest.raises(ValueError, match="Incomplete season schedule"):
+        validate({**board, "games": missing}, "CFB")
+    fcs["fcs"] = False
+    with pytest.raises(ValueError, match="Incomplete FCS directory"):
+        validate(board, "CFB")
+    fcs["fbs"] = True
+    with pytest.raises(ValueError, match="Incomplete FBS directory"):
+        validate(board, "CFB")
 
 
 def test_partial_or_regressing_results_leave_last_good_file_intact(tmp_path):

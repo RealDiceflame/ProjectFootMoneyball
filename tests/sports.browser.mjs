@@ -25,7 +25,13 @@ function fixture(league = "NHL") {
     home:"a", away:"b", homeScore:2, awayScore:0, status:"final", overtime:i === 7,
     phase:i === 6 ? "playoffs" : "regular", venue:"Example stadium",
   }));
-  if (league === "CFL") games[7].awayScore = 2;
+  if (league === "CFB") {
+    for (const team of teams) {
+      team.fbs = true; team.fcs = false;
+      team.group = team.id === "c" ? "FBS Independents" : "Mountain West Conference";
+    }
+    for (const game of games) game.conferenceGame = game.phase === "regular";
+  }
   for (const status of ["scheduled", "live", "postponed", "canceled"]) games.push({
     ...games[0], status, id:status, date:"2026-12-15", start:"2026-12-16T02:00:00Z",
     home:"c", homeScore:null, awayScore:null,
@@ -50,7 +56,7 @@ function playerFixture() {
 }
 
 // Serve only the application assets and local league snapshots. No provider traffic.
-async function open(t, data, query = "", {unavailable = false, loading = false} = {}) {
+async function open(t, data, query = "", {unavailable = false, loading = false, queryLeague = data.league.toLowerCase()} = {}) {
   const context = await browser.newContext({viewport:{width:1440, height:940}, locale:"en-US", timezoneId:"America/Los_Angeles"});
   const page = await context.newPage(), errors = [];
   t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
@@ -74,25 +80,26 @@ async function open(t, data, query = "", {unavailable = false, loading = false} 
     return route.abort();
   });
   await page.clock.install({time:new Date(Date.parse(data.updatedAt) + 60 * 60 * 1000)});
-  await page.goto(base + "/sports.html?league=" + data.league.toLowerCase() + query);
+  await page.goto(base + "/sports.html?league=" + queryLeague + query);
   if (!loading) await ready(page);
   return {page, state};
 }
 
-for (const league of ["NBA", "MLB", "NHL", "CFL"]) {
+for (const league of ["NBA", "MLB", "NHL", "CFB"]) {
   test(league + " shows league-specific standings, official links and only saved games", async t => {
     const data = fixture(league), {page} = await open(t, data);
-    assert.equal(await page.locator(".league-switcher a[aria-current]").textContent(), league);
+    assert.equal(await page.locator(".league-switcher a[aria-current]").textContent(), league === "CFB" ? "College Football" : league);
+    assert.equal(await page.locator("#college-division").isVisible(), league === "CFB");
     assert.equal(await page.locator(".lab-navigation,.lab-nav-menu").count(), 0);
     assert.equal(await page.locator("#leaders").isHidden(), true);
     assert.equal(await page.locator("#leaders-link").isHidden(), true);
     assert.equal(await page.locator("#sports-source a").getAttribute("href"), data.source.url);
     assert.equal(await page.locator("#sports-official a").count(), 2);
-    const columns = league === "NHL" ? ["OTL", "PTS"] : league === "CFL" ? ["T", "PTS"] : ["PCT"];
-    assert.deepEqual(await page.locator("#sports-table thead th").allTextContents(), ["Team", "W", "L", ...columns]);
-    const first = league === "NHL" ? ["7","0","0","14"] : league === "CFL" ? ["6","0","1","13"] : ["7","0","1.000"];
+    const columns = league === "NHL" ? ["W", "L", "OTL", "PTS"] : league === "CFB" ? ["Conf", "Overall"] : ["W", "L", "PCT"];
+    assert.deepEqual(await page.locator("#sports-table thead th").allTextContents(), ["Team", ...columns]);
+    const first = league === "NHL" ? ["7","0","0","14"] : league === "CFB" ? ["7–0","8–0"] : ["7","0","1.000"];
     assert.deepEqual(await page.locator("#sports-table tbody tr:first-child td").allTextContents(), first);
-    assert.deepEqual(await page.locator('[data-game="g7"] .sports-result').allTextContents(), [league === "CFL" ? "2" : "0", "2"]);
+    assert.deepEqual(await page.locator('[data-game="g7"] .sports-result').allTextContents(), ["0", "2"]);
     assert.equal(await page.locator('[data-game="scheduled"] .sports-game-state').textContent(), "9:00 PM ET");
     assert.equal(await page.locator('[data-game="tbd"] .sports-game-state').textContent(), "Time TBD");
     assert.deepEqual(await page.locator('[data-game="live"] .sports-result').allTextContents(), ["—", "—"]);
@@ -102,6 +109,160 @@ for (const league of ["NBA", "MLB", "NHL", "CFL"]) {
     assert.equal(await page.locator("a:focus").getAttribute("data-focus-key"), "g1-away");
   });
 }
+
+test("old CFL bookmarks open college football with FBS-only standings and complete game cards", async t => {
+  const data = fixture("CFB");
+  data.teams.push({id:"d", name:"Visiting College", abbr:"VIS", group:"Other opponents", fbs:false, fcs:false});
+  data.games[0].awayScore = 3;
+  for (const game of data.games.slice(1, 6)) Object.assign(game, {away:"c", conferenceGame:false});
+  Object.assign(data.games[5], {phase:"other", away:"b"});
+  Object.assign(data.games[7], {away:"d", conferenceGame:false});
+  data.leaders = {season:data.season, source:data.source, updatedAt:data.updatedAt, categories:[
+    {id:"yards", label:"Total passing yards", unit:"YDS", rows:[{id:"1", name:"Sample Player", team:"HOM", value:3904}]},
+  ]};
+  const {page} = await open(t, data, "&team=a&group=East#standings", {queryLeague:"cfl"});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(new URL(page.url()).search, "?league=cfb");
+  assert.equal(new URL(page.url()).hash, "#standings");
+  assert.equal(await page.locator("#league-heading").textContent(), "College football scores & standings");
+  assert.match(await page.locator("#league-context").textContent(), /FBS/);
+  assert.equal(await page.locator("#standings-heading").textContent(), "FBS conference standings");
+  assert.match(await page.locator("#leaders-scope").textContent(), /FBS · 2026 ESPN season totals/);
+  assert.equal(await page.locator("#group-name").textContent(), "Conference");
+  assert.deepEqual(await page.locator("#sports-group option").allTextContents(), ["All FBS teams", "FBS Independents", "Mountain West Conference"]);
+  assert.equal(await page.locator("#sports-team option").count(), 4);
+  assert.equal(await page.locator("#sports-table tbody tr").count(), 3);
+  assert.match(await page.locator('[data-game="g7"] .sports-opponent').innerText(), /Visiting College/);
+  assert.equal(await page.locator('[data-game="g7"] a').count(), 1);
+  assert.match(await page.locator('[data-game="g5"] .sports-venue').textContent(), /Conference championships/);
+  assert.match(await page.locator('[data-game="g6"] .sports-venue').textContent(), /Bowls & playoffs/);
+  const first = page.locator("#sports-table tbody tr").first();
+  assert.match(await first.innerText(), /Home Team/);
+  assert.deepEqual(await first.locator("td").allTextContents(), ["0–1", "7–1"]);
+  await page.selectOption("#sports-group", "FBS Independents");
+  assert.deepEqual(await first.locator("td").allTextContents(), ["—", "0–4"]);
+  await page.selectOption("#sports-group", "Mountain West Conference");
+  assert.match(await first.innerText(), /Away Team/);
+  assert.deepEqual(await first.locator("td").allTextContents(), ["1–0", "1–2"]);
+  await page.reload();
+  await ready(page);
+  assert.equal(await page.locator("#sports-group").inputValue(), "Mountain West Conference");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({width, height:900});
+    const issues = await page.locator(".league-switcher a").evaluateAll(links => links.flatMap(link => {
+      const label = document.createRange(), box = link.getBoundingClientRect();
+      label.selectNodeContents(link);
+      const lines = label.getClientRects().length, textWidth = label.getBoundingClientRect().width;
+      return box.width >= 43.5 && box.height >= 44 && box.right <= innerWidth && lines === 1 && textWidth <= box.width
+        ? [] : [{text:link.textContent, lines, textWidth, width:box.width, right:box.right, height:box.height}];
+    }));
+    assert.deepEqual(issues, [], "All league links fit on one line at " + width);
+    assert.equal(await page.locator("#sports-group").evaluate(node => node.getBoundingClientRect().right <= innerWidth), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (process.env.LAYOUT_SCREENSHOTS) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, "cfb-" + width + ".png")});
+      await page.click('.sports-nav a[href="#standings"]');
+      await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, "cfb-standings-" + width + ".png")});
+    }
+  }
+  await page.locator('[data-game="g7"] a').click();
+  await ready(page);
+  assert.deepEqual((await page.locator("#sports-team-summary dd").allTextContents()).slice(0, 2), ["7–1", "0–1"]);
+});
+
+function combinedCollegeFixture() {
+  const data = fixture("CFB");
+  data.teams.push(
+    {id:"d", name:"River College", abbr:"RIV", group:"Valley Conference", fbs:false, fcs:true},
+    {id:"e", name:"River State", abbr:"RIV", group:"Valley Conference", fbs:false, fcs:true},
+    {id:"f", name:"North State", abbr:"NOR", group:"FCS Independents", fbs:false, fcs:true},
+    {id:"g", name:"Other College", abbr:"OTH", group:"Other opponents", fbs:false, fcs:false},
+  );
+  const game = {...data.games[7], date:"2026-12-09", start:"2026-12-09T22:00:00Z", overtime:false, conferenceGame:false};
+  data.games.push(
+    {...game, id:"cross", home:"a", away:"d"},
+    {...game, id:"conference", home:"d", away:"e", conferenceGame:true},
+    {...game, id:"other", home:"e", away:"g"},
+    {...game, id:"playoffs", home:"d", away:"f", phase:"playoffs", eventName:"FCS Quarterfinal"},
+  );
+  const leaders = {season:data.season, source:data.source, updatedAt:data.updatedAt};
+  const category = {id:"yards", label:"Total passing yards", unit:"YDS"};
+  data.leaders = {...leaders, categories:[{...category, rows:[{id:"1", name:"FBS Player", teamId:"a", team:"HOM", value:3904}]}]};
+  data.fcsLeaders = {...leaders, categories:[{...category, rows:[
+    {id:"2", name:"First FCS Player", teamId:"e", team:"RIV", value:3402},
+    {id:"3", name:"Second FCS Player", teamId:"d", team:"RIV", value:2911},
+  ]}]};
+  return data;
+}
+
+test("FBS and FCS games, school links, records and leaders follow the selected subdivision", async t => {
+  const data = combinedCollegeFixture(), {page} = await open(t, data);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:320, height:900});
+  const division = page.locator("#college-division a[aria-current]");
+  const count = page.locator("#sports-game-count");
+  const cross = page.locator('[data-game="cross"]');
+  assert.equal(await division.textContent(), "FBS");
+  assert.equal(await count.textContent(), "14 games");
+  assert.equal(await cross.count(), 1);
+  assert.equal(await page.locator("#leaders-rows th").textContent(), "FBS Player");
+  assert.equal(await page.locator("#leaders-rows a").getAttribute("href"), "sports.html?league=cfb&team=a");
+  await cross.getByRole("link", {name:"River College (FCS)"}).click();
+  await ready(page);
+  assert.equal(new URL(page.url()).search, "?league=cfb&division=fcs&team=d");
+  assert.equal(await division.textContent(), "FCS");
+  assert.equal(await page.locator("#team-heading").textContent(), "River College");
+  assert.deepEqual((await page.locator("#sports-team-summary dd").allTextContents()).slice(0, 2), ["2–1", "1–0"]);
+  assert.equal(await count.textContent(), "3 games");
+  assert.match(await page.locator('[data-game="playoffs"]').textContent(), /FCS Quarterfinal/);
+  await page.click("#sports-team-summary a");
+  await ready(page);
+  assert.equal(new URL(page.url()).search, "?league=cfb&division=fcs");
+  assert.equal(await count.textContent(), "4 games");
+  assert.equal(await cross.count(), 1);
+  assert.equal(await page.locator('[data-game="other"] a').count(), 1);
+  assert.deepEqual(await page.locator("#sports-team option").allTextContents(), ["All FCS teams", "North State", "River College", "River State"]);
+  assert.deepEqual(await page.locator("#sports-group option").allTextContents(), ["All FCS teams", "FCS Independents", "Valley Conference"]);
+  assert.match(await page.locator("#standings-heading").textContent(), /FCS conference/);
+  assert.equal(await page.locator("#sports-table tbody tr").count(), 3);
+  assert.equal(await page.locator("#sports-official a").first().getAttribute("href"), "https://www.ncaa.com/scoreboard/football/fcs");
+  assert.match(await page.locator("#leaders-scope").textContent(), /FCS · 2026 ESPN season totals/);
+  assert.deepEqual(await page.locator("#leaders-rows a").evaluateAll(links => links.map(a => a.getAttribute("href"))),
+    ["sports.html?league=cfb&division=fcs&team=e", "sports.html?league=cfb&division=fcs&team=d"]);
+  await page.selectOption("#sports-group", "Valley Conference");
+  assert.equal(await page.locator("#sports-table tbody tr").count(), 2);
+  await page.selectOption("#sports-phase", "playoffs");
+  await page.reload();
+  await ready(page);
+  assert.equal(await count.textContent(), "1 game");
+  assert.equal(await page.locator("#sports-group").inputValue(), "Valley Conference");
+  await page.click("#sports-reset");
+  assert.equal(new URL(page.url()).search, "?league=cfb&division=fcs");
+  await page.locator("#leaders-rows a").first().click();
+  await ready(page);
+  assert.equal(await page.locator("#team-heading").textContent(), "River State");
+  await page.locator("#college-division [data-division=fbs]").click();
+  await ready(page);
+  assert.equal(new URL(page.url()).search, "?league=cfb");
+  assert.equal(await count.textContent(), "14 games");
+  await page.locator("#college-division [data-division=fcs]").click();
+  await ready(page);
+  await cross.getByRole("link", {name:"Home Team (FBS)"}).click();
+  await ready(page);
+  assert.equal(await division.textContent(), "FBS");
+  assert.equal(await page.locator("#team-heading").textContent(), "Home Team");
+});
+
+test("an unavailable FCS player feed never falls back to FBS players", async t => {
+  const data = combinedCollegeFixture();
+  delete data.fcsLeaders;
+  const {page} = await open(t, data, "&division=fcs&team=a&group=FBS+Independents");
+  assert.equal(await page.locator("#leaders-link").isHidden(), true);
+  assert.equal(await page.locator("#sports-team").inputValue(), "");
+  assert.equal(await page.locator("#sports-group").inputValue(), "");
+  assert.equal(await page.locator("#sports-game-count").textContent(), "4 games");
+});
 
 test("regular-season player leaders show tied ranks, teams and units independently of game filters", async t => {
   const data = playerFixture(), {page} = await open(t, data, "&team=a&phase=playoffs&group=West");
@@ -282,27 +443,78 @@ test("bad updates leave saved games intact and fresh data restores standings wit
 });
 
 test("published sports data renders on narrow and wide screens", async t => {
-  for (const key of ["nhl", "nba", "mlb", "cfl"]) {
+  for (const [key, division] of [["nhl"], ["nba"], ["mlb"], ["cfb","fbs"], ["cfb","fcs"]]) {
     const data = JSON.parse(await readFile(new URL("../docs/data/sports/" + key + ".json", import.meta.url), "utf8"));
-    const {page} = await open(t, data);
-    assert.equal(await page.locator("#sports-game-count").textContent(), data.games.length + " games", key);
-    assert.equal(await page.locator("#sports-team option").count(), data.teams.length + 1, key);
-    if (data.games.some(g => g.phase === "regular" && g.status === "final"))
-      assert.equal(await page.locator("#sports-table tbody tr").count(), data.teams.length, key);
-    if (data.leaders?.categories.length) {
+    const {page} = await open(t, data, division === "fcs" ? "&division=fcs" : "");
+    const teams = data.teams.filter(team => !division || team[division] === true);
+    const ids = new Set(teams.map(team => team.id));
+    const games = data.games.filter(game => ids.has(game.home) || ids.has(game.away));
+    const leaders = division === "fcs" ? data.fcsLeaders : data.leaders;
+    assert.equal(await page.locator("#sports-game-count").textContent(), games.length + " games", division || key);
+    assert.equal(await page.locator("#sports-team option").count(), teams.length + 1, key);
+    if (games.some(g => g.phase === "regular" && g.status === "final"))
+      assert.equal(await page.locator("#sports-table tbody tr").count(), teams.length, key);
+    if (leaders?.categories.length) {
       assert.equal(await page.locator("#leaders-link").isVisible(), true, key);
       await page.setViewportSize({width:320, height:940});
-      for (const category of data.leaders.categories) {
+      for (const category of leaders.categories) {
         await page.selectOption("#leaders-category", category.id);
         const rendered = await page.locator("#leaders-rows tr").evaluateAll(rows => rows.map(row =>
           [row.cells[1].textContent, row.cells[2].textContent, Number(row.cells[3].textContent.replaceAll(",", ""))]));
         assert.deepEqual(rendered, category.rows.map(p => [p.name, p.team, p.value]), key + " " + category.label);
+        if (division) {
+          const links = await page.locator("#leaders-rows a").evaluateAll(nodes => nodes.map(link => new URL(link.href).search));
+          const base = division === "fcs" ? "?league=cfb&division=fcs&team=" : "?league=cfb&team=";
+          assert.deepEqual(links, category.rows.map(row => base + row.teamId), division + " " + category.label);
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), category.label);
+      }
+    }
+    if (key === "cfb") {
+      if (leaders?.categories.length) assert.equal(await page.locator("#leaders-scope").textContent(),
+        division.toUpperCase() + " · " + leaders.season + " ESPN season totals · All teams · Top " + leaders.categories.at(-1).rows.length);
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.setViewportSize({width:320, height:900});
+      for (const phase of ["other", "playoffs"]) {
+        const game = games.find(g => g.phase === phase && g.eventName);
+        if (!game) continue;
+        await page.selectOption("#sports-phase", phase);
+        await page.selectOption("#sports-day", game.date);
+        const card = page.locator('[data-game="' + game.id + '"]');
+        while (!await card.count()) {
+          const group = {scheduled:"upcoming", live:"live", final:"results"}[game.status] || "other";
+          await page.locator('[data-range="' + group + '"] .sports-more').click();
+        }
+        assert.ok((await card.locator(".sports-venue").textContent()).includes(game.eventName), game.eventName);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, game.eventName);
+      }
+      await page.click("#sports-reset");
+      if (process.env.LAYOUT_SCREENSHOTS) {
+        for (const anchor of ["scores", "standings", "leaders"]) {
+          if (anchor === "leaders" && !leaders?.categories.length) continue;
+          await page.click('.sports-nav a[href="#' + anchor + '"]');
+          await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, division + "-live-" + anchor + ".png")});
+        }
       }
     }
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({width, height:940});
+      if (division) {
+        assert.ok(await page.locator("#college-division a").evaluateAll(nodes => nodes.length === 2 && nodes.every(node => {
+          const box = node.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+        })), "Subdivision tabs fit at " + width);
+        if (process.env.LAYOUT_SCREENSHOTS) {
+          await page.evaluate(() => scrollTo(0, 0));
+          await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, division + "-" + width + ".png")});
+        }
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, key + " " + width);
+      assert.deepEqual(await page.locator("#sports-table tbody th a span").evaluateAll(ranks => ranks.filter(rank => {
+        const range = document.createRange();
+        range.selectNodeContents(rank);
+        return range.getClientRects().length > 1;
+      }).map(rank => rank.textContent)), [], "Standings ranks fit on one line at " + width);
       assert.deepEqual(await page.locator(".sports-nav a:visible, #sports-team, .sports-game-team a, .sports-scroll a").evaluateAll(nodes =>
         nodes.filter(node => node.getBoundingClientRect().height < 44).map(node => node.textContent)), [], key + " " + width);
       if (process.env.LAYOUT_SCREENSHOTS && key === "nhl") {

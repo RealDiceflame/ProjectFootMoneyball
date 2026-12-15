@@ -9,13 +9,14 @@ from app.sport_schedules import collect_nba, collect_nhl, collect_mlb
 from app.sport_leaders import refresh_leaders
 
 SPORTS = Path(__file__).resolve().parent / "docs" / "data" / "sports"
-TEAM_COUNTS = {"NBA": 30, "MLB": 30, "NHL": 32, "CFL": 9}
+COLLEGE_COUNTS = {"fbs": 138, "fcs": 128}
+TEAM_COUNTS = {"NBA": 30, "MLB": 30, "NHL": 32, "CFB": sum(COLLEGE_COUNTS.values())}
 
 
 def season_year(league, today):
     # Use the most recently started season through the offseason, until new
     # schedules are normally available. Incomplete downloads cannot replace it.
-    start_month = {"NBA": 10, "NHL": 10, "CFL": 5, "MLB": 3}[league]
+    start_month = {"NBA": 10, "NHL": 10, "CFB": 8, "MLB": 3}[league]
     return today.year - (today.month < start_month)
 
 
@@ -23,7 +24,16 @@ def validate(data, league, previous=None):
     if data["schemaVersion"] != 1 or data["league"] != league:
         raise ValueError("Unexpected league or schema")
     clubs = {t["id"] for t in data["teams"]}
-    if len(clubs) != TEAM_COUNTS[league] or len(clubs) != len(data["teams"]):
+    members = clubs
+    if league == "CFB":
+        if any(type(t.get(key)) is not bool for t in data["teams"] for key in COLLEGE_COUNTS):
+            raise ValueError("Missing college subdivision")
+        for key, count in COLLEGE_COUNTS.items():
+            if sum(t[key] for t in data["teams"]) != count:
+                raise ValueError(f"Incomplete {key.upper()} directory")
+        # Non-Division I opponents have only a partial schedule.
+        members = {t["id"] for t in data["teams"] if t["fbs"] or t["fcs"]}
+    if len(members) != TEAM_COUNTS[league] or len(clubs) != len(data["teams"]):
         raise ValueError("Incomplete or duplicate team directory")
     if not all(isinstance(t[k], str) and t[k].strip() for t in data["teams"]
                for k in ("id", "name", "abbr", "group")):
@@ -52,15 +62,20 @@ def validate(data, league, previous=None):
         if not all(s is None or (type(s) is int and s >= 0) for s in scores):
             raise ValueError("Invalid score")
         if game["status"] == "final":
-            if None in scores or (league != "CFL" and scores[0] == scores[1]):
+            if None in scores or scores[0] == scores[1]:
                 raise ValueError(f'Invalid final score for {game["id"]}')
             completed.add(game["id"])
+        if league == "CFB":
+            if not {game["home"], game["away"]} & members or type(game.get("conferenceGame")) is not bool:
+                raise ValueError("Missing Division I opponent or conference game flag")
         if game["phase"] == "regular":
             regular[game["home"]] += 1
             regular[game["away"]] += 1
     # Guard the first run and the first snapshot after a season rollover too.
-    if min(regular.values()) < {"NBA": 75, "NHL": 75, "MLB": 150, "CFL": 18}[league]:
-        raise ValueError("Incomplete season schedule")
+    for team in data["teams"]:
+        minimum = {"NBA": 75, "NHL": 75, "MLB": 150, "CFB": 10 if team.get("fcs") else 11}[league]
+        if team["id"] in members and regular[team["id"]] < minimum:
+            raise ValueError("Incomplete season schedule")
     if previous:
         if data["season"] < previous["season"]:
             raise ValueError("Season regression")
@@ -94,9 +109,9 @@ def main():
     for league in args.league or TEAM_COUNTS:
         try:
             year = season_year(league, datetime.now(timezone.utc).date())
-            if league == "CFL":
-                from app.cfl_schedule import collect_cfl
-                data = collect_cfl(year)
+            if league == "CFB":
+                from app.college_schedule import collect_cfb
+                data = collect_cfb(year)
             else:
                 data = {"NBA": collect_nba, "MLB": collect_mlb, "NHL": collect_nhl}[league](year)
             if not publish(data, league, refresh=refresh_leaders):
