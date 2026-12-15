@@ -181,7 +181,8 @@ body .theme-picker option { color: white; background: var(--navy); }
 }
 @media (max-width: 480px) {
   :is(.topbar, .account-header) .theme-picker { width: 60px; }
-  :is(.topbar, .account-header) label.theme-picker select { padding: 0; color: transparent; font-size: 16px; }
+  /* WebKit otherwise includes the invisible option text in page width. */
+  :is(.topbar, .account-header) label.theme-picker select { padding: 0; color: transparent; font-size: 16px; contain: paint; }
   .theme-picker::before { width: 18px; height: 18px; left: 12px; }
   .topbar .brand strong, .home-page .topbar .brand strong { font-size: 16px; }
 }

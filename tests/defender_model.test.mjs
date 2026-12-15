@@ -102,7 +102,9 @@ test('null event samples do not become zero production and horizon aggregation r
 test('real archive produces bounded, reconciled player-driven forecasts for all 32 teams', () => {
   const data = Object.fromEntries(Object.entries({rankings: 'rankings', history: 'player_history', news: 'player_news', inputs: 'ranking_inputs'})
     .map(([key, file]) => [key, JSON.parse(readFileSync(new URL(`../docs/data/${file}.json`, import.meta.url)))]));
-  const asOf = Date.parse(data.inputs.generated_at) + 1000;
+  // Scheduled collectors publish independently. Test the first moment at
+  // which the model could have seen all four files in this checkout.
+  const asOf = Math.max(...Object.values(data).map(source => Date.parse(source.generated_at))) + 1000;
   const board = buildRankingBoard(data, {defenses: 'Include', ppr: 'Half PPR'}, {now: asOf, horizon: 'ros'});
   const defenses = board.rows.filter(row => row.pos === 'DST'); assert.equal(defenses.length, 32);
   for (const row of defenses) {

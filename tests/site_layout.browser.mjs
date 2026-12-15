@@ -47,7 +47,7 @@ test("reading modes persist between leagues and synchronize across tabs", async 
     const choice = first.getByLabel("Page background");
     assert.deepEqual(await choice.locator("option").allTextContents(), ["Aged paper", "White", "Dark mode"]);
     assert.equal(await choice.inputValue(), "paper");
-    const colors = page => page.evaluate(() => [getComputedStyle(document.body).backgroundColor,
+    const colors = page => page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor,
       getComputedStyle(document.querySelector(".topbar")).backgroundColor, getComputedStyle(document.documentElement).colorScheme]);
     assert.deepEqual(await colors(first), ["rgb(243, 232, 210)", "rgb(16, 39, 70)", "light"]);
     await choice.selectOption("dark");
