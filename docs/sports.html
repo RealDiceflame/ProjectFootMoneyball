@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102746">
-  <meta name="description" content="Explore NBA, MLB, NHL and CFL scores, upcoming games, team schedules, player leaders and regular-season standings.">
+  <meta name="description" content="Explore NBA, MLB, NHL and college football scores, team schedules, player leaders and FBS and FCS conference standings.">
   <title>Scores &amp; standings | OutlierBaseline</title>
   <script src="theme.js?v=20261215-navy1"></script>
   <link rel="stylesheet" href="styles.css?v=20261215-navy1">
-  <link rel="stylesheet" href="site-nav.css?v=20261215-navy1">
-  <link rel="stylesheet" href="sports.css?v=20261215-leaders1">
+  <link rel="stylesheet" href="site-nav.css?v=20261215-cfb1">
+  <link rel="stylesheet" href="sports.css?v=20261215-cfb1">
   <link rel="stylesheet" href="theme.css?v=20261215-navy1">
 </head>
 <body class="sports-page">
@@ -20,7 +20,13 @@
   <main id="main-content" tabindex="-1">
     <header class="sports-heading">
       <div><p id="league-context" class="sports-kicker">League scoreboard</p><h1 id="league-heading">Scores &amp; standings</h1></div>
-      <div class="sports-update"><p id="league-status" role="status">Loading scores and standings…</p><button type="button" id="league-retry" hidden>Try again</button></div>
+      <div class="sports-update">
+        <nav id="college-division" aria-label="College football subdivision" hidden>
+          <a data-division="fbs" href="sports.html?league=cfb" title="Football Bowl Subdivision">FBS</a>
+          <a data-division="fcs" href="sports.html?league=cfb&amp;division=fcs" title="Football Championship Subdivision">FCS</a>
+        </nav>
+        <p id="league-status" role="status">Loading scores and standings…</p><button type="button" id="league-retry" hidden>Try again</button>
+      </div>
     </header>
     <section class="sports-controls" id="teams" aria-label="Choose a team and filter games" tabindex="-1">
       <label>Team<select id="sports-team" disabled><option value="">All teams</option></select></label>
@@ -67,7 +73,7 @@
     <div><strong>OutlierBaseline</strong><p id="sports-source"></p></div>
     <nav id="sports-official" aria-label="Official league links"></nav>
   </footer>
-  <script type="module" src="site-nav.js?v=20261215-navy1"></script>
-  <script type="module" src="sports.js?v=20261215-leaders1"></script>
+  <script type="module" src="site-nav.js?v=20261215-cfb1"></script>
+  <script type="module" src="sports.js?v=20261215-cfb1"></script>
 </body>
 </html>

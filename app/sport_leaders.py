@@ -41,29 +41,49 @@ def collect(league, year):
     if league in ("NBA", "NHL"):
         from app.nba_nhl_leaders import collect_nba_leaders, collect_nhl_leaders
         return (collect_nba_leaders if league == "NBA" else collect_nhl_leaders)(year)
-    from app.mlb_cfl_leaders import collect_mlb_leaders, collect_cfl_leaders
-    return {"MLB": collect_mlb_leaders, "CFL": collect_cfl_leaders}[league](year)
+    from app.mlb_cfb_leaders import collect_mlb_leaders, collect_cfb_leaders
+    if league == "MLB":
+        return collect_mlb_leaders(year)
+    return collect_cfb_leaders(year, division=league)
 
 
 def refresh_leaders(board, previous, *, fetch=collect):
     """A failed leader feed must never roll back game results or cross seasons."""
     if not any(g["status"] == "final" and g["phase"] == "regular" for g in board["games"]):
         return True
-    league, season = board["league"], board["season"]
+    if board["league"] == "CFB":
+        # Preserve the two tables independently, even if one provider request fails.
+        fbs = _refresh_table(board, previous, "FBS", "leaders", fetch)
+        fcs = _refresh_table(board, previous, "FCS", "fcsLeaders", fetch)
+        return fbs and fcs
+    return _refresh_table(board, previous, board["league"], "leaders", fetch)
+
+
+def _refresh_table(board, previous, league, key, fetch):
+    season = board["season"]
+
+    def check(table):
+        validate_leaders(table, season)
+        if board["league"] == "CFB":
+            schools = {team["id"]: team["abbr"] for team in board["teams"] if team[league.lower()]}
+            if any(schools.get(row.get("teamId")) != row["team"]
+                   for category in table["categories"] for row in category["rows"]):
+                raise ValueError(f"Player outside the {league} school directory")
+
     try:
         result = fetch(league, int(season[:4]))
         leaders = {**result, "season": season, "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        validate_leaders(leaders, season)
+        check(leaders)
     except Exception as error:
         print(f"{league} leader refresh failed. {type(error).__name__}: {error}", file=sys.stderr)
-        old = (previous or {}).get("leaders")
-        if old and previous.get("league") == league and previous.get("season") == season:
+        old = (previous or {}).get(key)
+        if old and previous.get("league") == board["league"] and previous.get("season") == season:
             try:
-                validate_leaders(old, season)
+                check(old)
             except (ValueError, KeyError, AttributeError, TypeError):
                 return False
-            board["leaders"] = old
+            board[key] = old
         return False
-    board["leaders"] = leaders
+    board[key] = leaders
     print(f"{league} verified {len(leaders['categories'])} player leaderboards")
     return True

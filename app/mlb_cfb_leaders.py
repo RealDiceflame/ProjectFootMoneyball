@@ -1,9 +1,9 @@
-"""Regular-season player totals from MLB and the CFL's public stats pages."""
+"""Regular-season MLB totals and ESPN season totals for Division I football."""
 import json
 from math import isfinite
+from urllib.parse import urlsplit
 
 import requests
-from bs4 import BeautifulSoup
 
 
 MLB_CATEGORIES = {
@@ -16,13 +16,6 @@ MLB_CATEGORIES = {
         "strikeouts": ("strikeouts", "Total pitching strikeouts", "SO"),
         "wins": ("wins", "Total pitching wins", "W"),
     },
-}
-CFL_CATEGORIES = {
-    "passing": {"passesSucceededYards": ("passing-yards", "Total passing yards", "YDS")},
-    "rushing": {"rushingYards": ("rushing-yards", "Total rushing yards", "YDS")},
-    "receiving": {"receptionsYards": ("receiving-yards", "Total receiving yards", "YDS")},
-    "defence": {"sacks": ("sacks", "Total sacks", "SCK"),
-                "tackles": ("tackles", "Total tackles incl. special teams", "TKL")},
 }
 
 
@@ -52,7 +45,6 @@ def _category(description, players):
     rows = sorted(players, key=lambda player: -player["value"])[:10]
     if len(rows) != 10 or len({row["id"] for row in rows}) != 10:
         raise ValueError(f"Expected ten distinct players for {key}")
-    # Yardage can be negative at the bottom of the full CFL player table.
     if rows[-1]["value"] < 0:
         raise ValueError(f"Insufficient nonnegative leaders for {key}")
     return {"id": key, "label": label, "unit": unit, "rows": rows}
@@ -86,50 +78,60 @@ def collect_mlb_leaders(year: int, fetch=_get):
             "categories": categories}
 
 
-def _cfl_players(html, group, year, metrics):
-    # Read the exact season's All Teams table from the public page's indexed
-    # JSON. No browser scripts or additional provider endpoints are needed.
-    script = BeautifulSoup(html, "html.parser").find("script", id="__NUXT_DATA__")
-    if not script or not script.string:
-        raise ValueError("Missing CFL statistics")
-    values = json.loads(script.string)
-
-    def value(index):
-        if type(index) is not int or not 0 <= index < len(values):
-            raise ValueError("Invalid CFL statistics reference")
-        return values[index]
-
-    def unwrap(index):
-        item = value(index)
-        if isinstance(item, list) and item and item[0] in ("ShallowReactive", "Reactive"):
-            return value(item[1])
-        return item
-
-    data = unwrap(unwrap(0)["data"])
-    table = f"player-stats-{group}-{year}-all"
-    if table not in data:
-        raise ValueError(f"Missing CFL season table for {group} {year}")
-    players = {metric: [] for metric in metrics}
-    for ref in value(data[table]):
-        row = value(ref)
-        for metric in metrics:
-            # Some rows omit a statistic entirely. Do not manufacture a zero.
-            if metric not in row:
-                continue
-            first = _text(value(row["firstname"]))
-            last = _text(value(row["lastname"]))
-            name = f"{first} {last.title() if last.isupper() else last}"
-            players[metric].append(_player(value(row["player_id"]), name,
-                                           value(row["team"]), value(row[metric])))
-    return players
+CFB_CATEGORIES = {
+    "passingYards": ("passing-yards", "Total passing yards", "YDS"),
+    "passingTouchdowns": ("passing-touchdowns", "Passing touchdowns", "TD"),
+    "rushingYards": ("rushing-yards", "Total rushing yards", "YDS"),
+    "rushingTouchdowns": ("rushing-touchdowns", "Rushing touchdowns", "TD"),
+    "receivingYards": ("receiving-yards", "Total receiving yards", "YDS"),
+    "receivingTouchdowns": ("receiving-touchdowns", "Receiving touchdowns", "TD"),
+    "receptions": ("receptions", "Receptions", "REC"),
+    "totalTackles": ("tackles", "Total tackles", "TKL"),
+    "sacks": ("sacks", "Total sacks", "SCK"),
+    "interceptions": ("interceptions", "Defensive interceptions", "INT"),
+}
 
 
-def collect_cfl_leaders(year: int, fetch=_get):
+def _identifier(ref, prefix):
+    # Extract the ID only. Never make a request to a URL supplied by the feed.
+    path = urlsplit(ref["$ref"]).path
+    value = path.removeprefix(prefix + "/")
+    if not value.isdigit():
+        raise ValueError("Unexpected college football season or reference")
+    return value
+
+
+def collect_cfb_leaders(year: int, fetch=_get, *, division="FBS"):
+    # ESPN includes early FCS playoff games in its type 2 season totals.
+    # The combined NCAA summary supplies names only.
+    group_id = {"FBS": 80, "FCS": 81}[division]
+    root = f"/v2/sports/football/leagues/college-football/seasons/{year}"
+    path = root + f"/types/2/groups/{group_id}/leaders"
+    ranked = json.loads(fetch(f"https://sports.core.api.espn.com{path}?limit=10"))
+    if urlsplit(ranked["$ref"]).path != path or ranked["type"] != "season":
+        raise ValueError(f"Unexpected {division} season, phase or division")
+    summary = json.loads(fetch("https://site.api.espn.com/apis/site/v2/sports/football/college-football/"
+                               f"statistics?season={year}&limit=100"))
+    if summary["season"]["year"] != year:
+        raise ValueError("Unexpected season for player names")
+    names = {}
+    for group in summary["stats"]["categories"]:
+        for row in group["leaders"]:
+            athlete, team = row.get("athlete"), row.get("team")
+            if athlete and team:
+                names[(str(athlete["id"]), str(team["id"]))] = (athlete["displayName"], team["abbreviation"])
+    groups = {group["name"]: group["leaders"] for group in ranked["categories"]}
     categories = []
-    for group, metrics in CFL_CATEGORIES.items():
-        page = fetch(f"https://stats.cfl.ca/stats/players/{group}/{year}")
-        players = _cfl_players(page, group, year, metrics)
-        for metric, description in metrics.items():
-            categories.append(_category(description, players[metric]))
-    return {"source": {"name": "CFL", "url": "https://stats.cfl.ca/stats/leaders"},
+    for stat, description in CFB_CATEGORIES.items():
+        players = []
+        for row in groups[stat]:
+            player = _identifier(row["athlete"], root + "/athletes")
+            school = _identifier(row["team"], root + "/teams")
+            name, abbr = names[player, school]
+            value = row["value"]
+            if type(value) is float and value.is_integer():
+                value = int(value)
+            players.append({**_player(player, name, abbr, value), "teamId": school})
+        categories.append(_category(description, players))
+    return {"source": {"name": "ESPN", "url": f"https://www.espn.com/college-football/stats/player/_/season/{year}/group/{group_id}"},
             "categories": categories}

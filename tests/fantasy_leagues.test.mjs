@@ -81,7 +81,8 @@ test("all public site pages use the same cache-busted navigation without prototy
   for (const page of pages) {
     const html = readFileSync(new URL(page, root), "utf8");
     for (const file of ["site-nav.js", "site-nav.css", "theme.js", "theme.css"]) {
-      assert.ok(html.includes(file + "?v=20261215-navy1"), page + " missing " + file);
+      const version = file.startsWith("site-nav.") ? "20261215-cfb1" : "20261215-navy1";
+      assert.ok(html.includes(file + "?v=" + version), page + " missing " + file);
     }
     assert.doesNotMatch(html, /(?:href|src)\s*=\s*["'][^"']*(?:fantasy\.(?:html|js|css)|fantasy-leagues\.mjs)/i, page);
     assert.doesNotMatch(html, /My leagues|Your league starts here|Try a local league setup/i, page);

@@ -116,7 +116,8 @@ test("public pages omit My leagues, keep saved league data and reserve Fantasy t
       const response = await page.goto(`${base}/${name}`);
       assert.equal(response.status(), 200, name);
       await page.locator(".league-switcher").waitFor();
-      assert.deepEqual(await page.locator(".league-switcher a").allTextContents(), ["NFL", "NBA", "MLB", "NHL", "CFL"]);
+      assert.deepEqual(await page.locator(".league-switcher a").allTextContents(), ["NFL", "NBA", "MLB", "NHL", "College Football"]);
+      assert.equal(await page.locator(".league-switcher a").last().getAttribute("href"), "sports.html?league=cfb");
       assert.equal(await page.getByRole("link", {name: /My leagues|Try a local league setup/i}).count(), 0, name);
       const prototypeLinks = await page.locator("a[href], script[src], link[href]").evaluateAll(elements => elements
         .map(element => element.getAttribute("href") || element.getAttribute("src"))

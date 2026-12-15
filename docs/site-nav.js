@@ -11,8 +11,9 @@ const nav = document.querySelector(".topnav"), page = location.pathname.split("/
 const mainContent = document.querySelector("main");
 const header = document.querySelector(".topbar");
 if (header) {
-  const leagues = ["NFL", "NBA", "MLB", "NHL", "CFL"];
-  const query = new URLSearchParams(location.search).get("league")?.toUpperCase();
+  const leagues = ["NFL", "NBA", "MLB", "NHL", "CFB"];
+  const requested = new URLSearchParams(location.search).get("league")?.toUpperCase();
+  const query = requested === "CFL" ? "CFB" : requested;
   const current = page === "sports.html" ? (leagues.slice(1).includes(query) ? query : "NBA") : "NFL";
   const switcher = document.createElement("nav");
   switcher.className = "league-switcher";
@@ -20,7 +21,7 @@ if (header) {
   for (const league of leagues) {
     const link = document.createElement("a");
     link.href = league === "NFL" ? "./" : "sports.html?league=" + league.toLowerCase();
-    link.textContent = league;
+    link.textContent = league === "CFB" ? "College Football" : league;
     if (league === current) link.setAttribute("aria-current", "true");
     switcher.append(link);
   }

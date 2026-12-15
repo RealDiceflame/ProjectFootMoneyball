@@ -227,7 +227,8 @@ test("homepage controls and rankings route are wired with unique identifiers", (
   const announcements = [...html.slice(updates).matchAll(/<article>([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.deepEqual(announcements.map(row => row.match(/datetime="([^"]+)"/)?.[1]), ["2026-12-15", "2026-11-21", "2026-11-20", "2026-09-13", "2026-09-09"]);
   const [sportsUpdate, tradeUpdate, draftUpdate, simulationUpdate, projectionUpdate] = announcements;
-  assert.match(sportsUpdate, /NBA, MLB, NHL and CFL scoreboards/);
+  assert.match(sportsUpdate, /NBA, MLB, NHL and college football scoreboards/);
+  assert.match(sportsUpdate, /FBS and FCS conference standings/);
   assert.match(sportsUpdate, /aged paper, white or dark mode/);
   assert.match(sportsUpdate, /href="sports\.html\?league=nba">View scoreboards ↗/);
   assert.match(tradeUpdate, /href="trade\.html">Compare a trade ↗/);

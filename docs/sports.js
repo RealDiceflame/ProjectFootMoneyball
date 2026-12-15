@@ -1,18 +1,29 @@
 import {fetchSnapshot, startAutoRefresh} from "./auto-refresh.mjs?v=20261215-navy1";
-import {standings} from "./sport-standings.mjs?v=20261215-navy1";
+import {standings} from "./sport-standings.mjs?v=20261215-cfb1";
 
+// Legacy team ids could point to unrelated schools, so start old links at all FBS teams.
+if (new URLSearchParams(location.search).get("league")?.toLowerCase() === "cfl") {
+  history.replaceState(null, "", location.pathname + "?league=cfb" + location.hash);
+}
+const params = new URLSearchParams(location.search);
+const requested = params.get("league")?.toLowerCase();
+const division = requested === "cfb" && params.get("division")?.toLowerCase() === "fcs" ? "fcs" : "fbs";
+const subdivision = division.toUpperCase();
 const leagues = {
   nba: ["Basketball", "https://www.nba.com/games", "https://www.nba.com/standings"],
   mlb: ["Baseball", "https://www.mlb.com/schedule", "https://www.mlb.com/standings"],
   nhl: ["Hockey", "https://www.nhl.com/schedule", "https://www.nhl.com/standings/"],
-  cfl: ["Canadian football", "https://www.cfl.ca/schedule/", "https://www.cfl.ca/standings/"],
+  cfb: ["NCAA Division I " + subdivision, "https://www.ncaa.com/scoreboard/football/" + division, "https://www.ncaa.com/standings/football/" + division],
 };
-const phases = {regular: "Regular season", playoffs: "Playoffs", preseason: "Preseason", other: "Other"};
 const states = {final: "Final", scheduled: "Scheduled", live: "In progress", postponed: "Postponed", canceled: "Canceled"};
-const params = new URLSearchParams(location.search);
-const requested = params.get("league")?.toLowerCase();
 const sport = Object.hasOwn(leagues, requested) ? requested : "nba";
 const league = sport.toUpperCase(), [sportName, scheduleUrl, standingsUrl] = leagues[sport];
+const college = sport === "cfb", leagueName = college ? "College football" : league;
+const eligible = team => !college || team[division] === true;
+const allTeams = college ? "All " + subdivision + " teams" : "All teams";
+const phases = {regular: "Regular season", playoffs: college && division === "fbs" ? "Bowls & playoffs" : "Playoffs",
+  preseason: "Preseason", other: college ? "Conference championships" : "Other"};
+const conferenceRecord = row => row.conferencePct == null ? "—" : row.conferenceWins + "–" + row.conferenceLosses;
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -70,8 +81,13 @@ function validSnapshot(data) {
 }
 
 function teamLink(team, label = team.name) {
+  const school = teamMap.get(String(team.id));
+  if (college && !school.fbs && !school.fcs) return el("span", label, "sports-opponent");
   const link = el("a", label);
-  link.href = "sports.html?" + new URLSearchParams({league: sport, team: team.id});
+  const target = new URLSearchParams({league: sport});
+  if (college && school.fcs === true) target.set("division", "fcs");
+  target.set("team", team.id);
+  link.href = "sports.html?" + target;
   return link;
 }
 
@@ -85,6 +101,8 @@ function options(key, first, entries, value) {
 function writeFilters() {
   const url = new URL(location.href);
   url.searchParams.set("league", sport);
+  if (college && division === "fcs") url.searchParams.set("division", "fcs");
+  else url.searchParams.delete("division");
   for (const key of filters) {
     if (selected(key)) url.searchParams.set(key, selected(key));
     else url.searchParams.delete(key);
@@ -95,14 +113,14 @@ function writeFilters() {
 
 function configureFilters(initial) {
   const values = Object.fromEntries(filters.map(key => [key, initial ? params.get(key) : selected(key)]));
-  const teams = [...teamMap.values()].sort((a, b) => a.name.localeCompare(b.name));
-  options("team", "All teams", teams.map(team => [team.id, team.name]), values.team);
+  const teams = [...teamMap.values()].filter(eligible).sort((a, b) => a.name.localeCompare(b.name));
+  options("team", allTeams, teams.map(team => [team.id, team.name]), values.team);
   const dates = [...new Set(snapshot.games.map(game => game.date))].sort();
   options("day", "All dates", dates.map(date => [date, gameDate(date, shortDay)]), values.day);
   const stages = new Set(snapshot.games.map(game => game.phase));
   options("phase", "All stages", Object.entries(phases).filter(([phase]) => stages.has(phase)), values.phase);
   const groups = [...new Set(teams.map(team => team.group).filter(Boolean))].sort();
-  options("group", "All teams", groups.map(label => [label, label]), values.group);
+  options("group", allTeams, groups.map(label => [label, label]), values.group);
   $("group-label").hidden = groups.length < 2;
   if (groups.length < 2) control("group").value = "";
   control("range").disabled = !snapshot.games.length;
@@ -117,15 +135,15 @@ function renderTeam() {
   if (!row) return;
   const title = el("div"), heading = el("h2", row.name);
   heading.id = "team-heading";
-  const clear = el("a", "View all " + league + " teams");
-  clear.href = "sports.html?league=" + sport;
+  const clear = el("a", "View all " + (college ? subdivision : league) + " teams");
+  clear.href = "sports.html?league=" + sport + (college && division === "fcs" ? "&division=fcs" : "");
   clear.dataset.focusKey = "all-teams";
-  title.append(el("p", [row.group, "Regular season"].filter(Boolean).join(" · "), "sports-kicker"), heading, clear);
+  title.append(el("p", [row.group, college ? snapshot.season + " season" : "Regular season"].filter(Boolean).join(" · "), "sports-kicker"), heading, clear);
   const facts = el("dl");
   const record = [row.wins, row.losses];
   if (sport === "nhl") record.push(row.overtimeLosses);
-  if (sport === "cfl") record.push(row.ties);
-  for (const [label, value] of [["Record", record.join("–")], ["Home", row.homeRecord], ["Away", row.awayRecord], ["Last 10", row.lastTen], ["Streak", row.streak]]) {
+  const summary = college ? [["Overall", record.join("–")], ["Conference", conferenceRecord(row)]] : [["Record", record.join("–")]];
+  for (const [label, value] of [...summary, ["Home", row.homeRecord], ["Away", row.awayRecord], ["Last 10", row.lastTen], ["Streak", row.streak]]) {
     const pair = el("div");
     pair.append(el("dt", label), el("dd", row.played ? value : "—"));
     facts.append(pair);
@@ -148,6 +166,11 @@ function gameCard(game) {
   for (const [side, team, score, other] of [["away", away, game.awayScore, game.homeScore], ["home", home, game.homeScore, game.awayScore]]) {
     const row = el("div", undefined, "sports-game-team");
     const name = teamLink(team), abbr = el("span", team.abbr, "sports-abbr");
+    if (college && !eligible(team) && name.tagName === "A") {
+      const opponentDivision = team.fcs ? "FCS" : "FBS";
+      abbr.append(el("small", opponentDivision));
+      name.setAttribute("aria-label", team.name + " (" + opponentDivision + ")");
+    }
     abbr.setAttribute("aria-hidden", "true"); name.prepend(abbr);
     name.dataset.focusKey = game.id + "-" + side;
     if (game.status === "final" && score > other) row.classList.add("sports-winner");
@@ -155,7 +178,9 @@ function gameCard(game) {
     card.append(row);
   }
   const meeting = doubleheaders.has(matchupKey(game)) ? "Game " + (game.gameNumber || 1) : "";
-  card.append(el("p", [phases[game.phase], meeting, game.neutralSite && "Neutral site", game.venue].filter(Boolean).join(" · "), "sports-venue"));
+  const stage = college && validName(game.eventName) ? game.eventName
+    : college && game.phase === "regular" && game.conferenceGame ? "Conference game" : phases[game.phase];
+  card.append(el("p", [stage, meeting, game.neutralSite && "Neutral site", game.venue].filter(Boolean).join(" · "), "sports-venue"));
   return card;
 }
 
@@ -206,20 +231,22 @@ function renderGames() {
 }
 
 function renderStandings() {
-  const rows = records.filter(team => !selected("group") || team.group === selected("group"));
+  const group = selected("group");
+  const rows = college && group ? standings(league, snapshot.games, snapshot.teams, group, division)
+    : records.filter(team => !group || team.group === group);
   const target = $("sports-table");
   if (!rows.some(row => row.played)) {
     target.replaceChildren(el("p", "Standings will appear after the first recorded regular-season results.", "sports-note"));
     return;
   }
   const wrapper = el("div", undefined, "sports-scroll"), table = el("table");
+  if (college && !group) wrapper.classList.add("college-standings");
   wrapper.tabIndex = 0;
   wrapper.setAttribute("role", "region"); wrapper.setAttribute("aria-label", "Scrollable standings");
-  table.setAttribute("aria-label", [league, selected("group"), "standings"].filter(Boolean).join(" "));
-  const columns = [["W", "Wins", row => row.wins], ["L", "Losses", row => row.losses]];
-  if (sport === "nhl") columns.push(["OTL", "Overtime losses", row => row.overtimeLosses]);
-  if (sport === "cfl") columns.push(["T", "Ties", row => row.ties]);
-  if (sport === "nhl" || sport === "cfl") columns.push(["PTS", "Standings points", row => row.points]);
+  table.setAttribute("aria-label", [leagueName, college && subdivision, group, "standings"].filter(Boolean).join(" "));
+  const columns = college ? [] : [["W", "Wins", row => row.wins], ["L", "Losses", row => row.losses]];
+  if (college) columns.push(["Conf", "Conference wins and losses", conferenceRecord], ["Overall", "Overall wins and losses", row => row.wins + "–" + row.losses]);
+  else if (sport === "nhl") columns.push(["OTL", "Overtime losses", row => row.overtimeLosses], ["PTS", "Standings points", row => row.points]);
   else columns.push(["PCT", "Winning percentage", row => row.pct == null ? "—" : row.pct.toFixed(3)]);
   const header = table.createTHead().insertRow();
   for (const [label, long] of [["Team", "Team"], ...columns]) {
@@ -254,7 +281,7 @@ function sourceUrl(source) {
 // Optional player results are checked independently. A missing or malformed
 // category should never prevent a good scoreboard from reaching the page.
 function readLeaders(data) {
-  const input = data.leaders;
+  const input = college && division === "fcs" ? data.fcsLeaders : data.leaders;
   if (input?.season !== data.season || !Array.isArray(input.categories) || !sourceUrl(input.source)
     || !validName(input.updatedAt) || !Number.isFinite(Date.parse(input.updatedAt))
     || Date.parse(input.updatedAt) > Date.now() + 300000) return null;
@@ -280,10 +307,13 @@ function renderPlayerRows() {
   const top = rows.slice(0, 10);
   const digits = Math.min(4, Math.max(...top.map(row => String(row.value).split(".")[1]?.length || 0)));
   const number = new Intl.NumberFormat("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits});
-  $("leaders-scope").textContent = league + " · " + leaders.season + " regular season · All teams · Top " + top.length;
-  $("leaders-table").setAttribute("aria-label", league + " regular-season leaders in " + category.label);
+  const scope = college ? subdivision + " · " + leaders.season + " ESPN season totals"
+    : league + " · " + leaders.season + " regular season";
+  $("leaders-scope").textContent = scope + " · All teams · Top " + top.length;
+  $("leaders-table").setAttribute("aria-label", scope + " · " + category.label);
   $("leaders-unit").textContent = category.unit;
   $("leaders-unit").title = category.label;
+  const focused = document.activeElement?.dataset.leaderId;
   let rank = 0;
   $("leaders-rows").replaceChildren(...top.map((player, i) => {
     if (rows[i - 1]?.value !== player.value) rank = i + 1;
@@ -292,9 +322,22 @@ function renderPlayerRows() {
     row.dataset.rank = rank;
     if (tie) place.setAttribute("aria-label", "Tied for " + rank);
     name.scope = "row";
-    row.append(place, name, el("td", player.team.trim() || "—"), el("td", number.format(player.value)));
+    const affiliation = el("td", player.team.trim() || "—");
+    const school = college && teamMap.get(String(player.teamId));
+    if (school && eligible(school)) {
+      const link = teamLink(school, player.team.trim() || school.abbr);
+      link.dataset.leaderId = player.id;
+      link.title = school.name;
+      link.setAttribute("aria-label", school.name);
+      affiliation.replaceChildren(link);
+    }
+    row.append(place, name, affiliation, el("td", number.format(player.value)));
     return row;
   }));
+  if (focused) {
+    const link = [...$("leaders-rows").querySelectorAll("a")].find(node => node.dataset.leaderId === focused);
+    (link || $("leaders-category")).focus({preventScroll:true});
+  }
 }
 
 function updateLeaders(data, initial) {
@@ -340,9 +383,12 @@ async function load(signal) {
   const signature = JSON.stringify(data);
   if (lastSignature !== signature) {
     const initial = !snapshot;
-    const rows = standings(league, data.games, data.teams);
-    snapshot = data; records = rows;
-    teamMap = new Map(snapshot.teams.map(team => [String(team.id), team]));
+    const teams = new Map(data.teams.map(team => [String(team.id), team]));
+    // Keep each matchup once. Shared games belong to both subdivisions, with
+    // the opponent's full team details available when calculating records.
+    const games = college ? data.games.filter(game => eligible(teams.get(String(game.home))) || eligible(teams.get(String(game.away)))) : data.games;
+    const rows = standings(league, games, data.teams, "", division);
+    snapshot = {...data, games}; records = rows; teamMap = teams;
     doubleheaders = new Set(snapshot.games.filter(game => game.gameNumber > 1).map(matchupKey));
     $("league-context").textContent = sportName + " · " + data.season;
     configureFilters(initial); renderSource(data); render();
@@ -375,12 +421,20 @@ function watch() {
   watcher = startAutoRefresh(load, {manifestUrl: null, intervalMs: 300000, onError, onCheck: showFreshness});
 }
 
-document.title = league + " scores & standings | OutlierBaseline";
-$("league-heading").textContent = league + " scores & standings";
+document.title = (college ? subdivision + " " : "") + leagueName + " scores & standings | OutlierBaseline";
+$("league-heading").textContent = leagueName + " scores & standings";
 $("league-context").textContent = sportName;
-if (sport === "nba") $("group-name").textContent = "Conference";
-$("sports-record-note").textContent = "Based on recorded regular-season finals. Tiebreaks may differ from official standings.";
-$("sports-official").append(external("Official " + league + " schedule", scheduleUrl), external("Official standings", standingsUrl));
+if (sport === "nba" || college) $("group-name").textContent = "Conference";
+if (college) {
+  document.body.classList.add("college-football");
+  $("college-division").hidden = false;
+  $("college-division").querySelector('[data-division="' + division + '"]').setAttribute("aria-current", "page");
+  $("standings-heading").textContent = subdivision + " conference standings";
+  $("sports-record-note").textContent = "Conference records cover regular-season games. Overall records include the postseason. Teams are sorted by win rate. Official tiebreaks may differ.";
+} else {
+  $("sports-record-note").textContent = "Based on recorded regular-season finals. Tiebreaks may differ from official standings.";
+}
+$("sports-official").append(external(college ? "NCAA " + subdivision + " scoreboard" : "Official " + league + " schedule", scheduleUrl), external("Official standings", standingsUrl));
 $("league-retry").addEventListener("click", watch);
 $("leaders-category").addEventListener("change", renderPlayerRows);
 for (const key of filters) control(key).addEventListener("change", () => {

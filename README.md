@@ -1,6 +1,6 @@
 # OutlierBaseline
 
-Use the league bar for NFL, NBA, MLB, NHL and CFL. See [scores, team views and standings](documentation/sports.md) for coverage, data sources and refresh checks. The header's background picker switches between aged paper (default), white and dark mode. The choice is stored only in the current browser for this site.
+Use the league bar for NFL, NBA, MLB, NHL and college football (FBS and FCS). See [scores, team views and standings](documentation/sports.md) for coverage, data sources and refresh checks. The header's background picker switches between aged paper (default), white and dark mode. The choice is stored only in the current browser for this site.
 
 ## PostgreSQL preparation
 

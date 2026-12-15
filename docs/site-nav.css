@@ -26,6 +26,7 @@
 @media (max-width: 700px) {
   .league-switcher { width: calc(100% - 28px); gap: 0; }
   .league-switcher a { flex: 1; min-width: 0; padding-inline: 2px; }
+  .league-switcher a[href$="league=cfb"] { flex-grow: 2.8; text-align: center; letter-spacing: normal; }
 }
 
 /* Reveal the skip link above the navigation only while it has keyboard focus. */
