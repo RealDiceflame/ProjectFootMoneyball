@@ -1,11 +1,77 @@
 // Read-only checks of public pages and their first-party assets. No provider APIs.
+import {validateSimulationForecasts} from '../docs/simulation-rankings.mjs';
+import {SIMULATION_VALUE_VERSION} from '../docs/simulation-values.mjs';
+
 const origin = new URL(process.env.SITE_URL || 'https://outlierbaseline.com/');
+// [club count, minimum regular-season games per club] as in update_sports.py.
+const leagues = {NBA: [30, 75], MLB: [30, 150], NHL: [32, 75], CFL: [9, 18]};
+const sports = new Map(Object.keys(leagues).map(league => [`/data/sports/${league.toLowerCase()}.json`, league]));
 const pending = new Set([
   '/', '/stats.html', '/stats.html?view=leaders', '/game.html',
   '/rankings.html', '/special-teams.html', '/values.html', '/projection.html',
+  '/matchup.html', '/trade.html', '/draft.html', '/sports.html', ...sports.keys(),
   '/survivor.html', '/league.html', '/odds.html', '/data/update_status.json',
-  '/data/ranking_inputs.json', '/data/ranking_forecasts.json', '/ranking-model.mjs', '/defender-model.mjs',
+  '/data/ranking_inputs.json', '/data/ranking_forecasts.json',
+  '/data/simulation_forecasts.json', '/data/simulation_values/index.json',
 ]);
+
+function requireFresh(timestamp, hours, name) {
+  const age = Date.now() - Date.parse(timestamp);
+  if (typeof timestamp !== 'string' || !Number.isFinite(age) || age > hours * 3600000 || age < -300000)
+    throw new Error(`${name} is stale, undated or future-dated`);
+}
+
+function checkLeague(data, league) {
+  const [teamCount, minimum] = leagues[league];
+  if (data.schemaVersion !== 1 || data.league !== league || !data.season ||
+      !Array.isArray(data.teams) || data.teams.length !== teamCount || !Array.isArray(data.games))
+    throw new Error(`Incomplete ${league} publication`);
+  requireFresh(data.updatedAt, 8, league);
+  const clubs = new Map(data.teams.map(team => [team.id, 0]));
+  if (clubs.size !== teamCount || data.teams.some(team => !team.id || !team.name || !team.abbr))
+    throw new Error(`Invalid ${league} team directory`);
+  const ids = new Set();
+  for (const game of data.games) {
+    if (!game.id || ids.has(game.id) || game.home === game.away || !clubs.has(game.home) || !clubs.has(game.away)
+        || !Number.isFinite(Date.parse(game.date)) || !['scheduled', 'live', 'final', 'postponed', 'canceled'].includes(game.status)
+        || !['regular', 'playoffs', 'preseason', 'other'].includes(game.phase)
+        || (game.status === 'final' && [game.homeScore, game.awayScore].some(score => !Number.isInteger(score) || score < 0)))
+      throw new Error(`Invalid ${league} game ${game.id}`);
+    ids.add(game.id);
+    if (game.phase === 'regular')
+      for (const club of [game.home, game.away]) clubs.set(club, clubs.get(club) + 1);
+  }
+  if (Math.min(...clubs.values()) < minimum) throw new Error(`Incomplete ${league} schedule`);
+}
+
+function checkSnapshot(path, data) {
+  if (!data || typeof data !== 'object') throw new Error('Expected JSON object or array');
+  if (sports.has(path)) checkLeague(data, sports.get(path));
+  // Rankings, simulation forecasts and simulated value history publish together.
+  if (path === '/data/ranking_forecasts.json') {
+    if (data.schema_version !== 1 || Object.keys(data.formats || {}).length !== 12 || data.coverage?.teams !== 32)
+      throw new Error('Incomplete published ranking forecasts');
+    requireFresh(data.generated_at, 36, 'Ranking publication');
+    for (const key of ['archive_checked_at', 'schedule_checked_at', 'defender_roster_checked_at'])
+      requireFresh(data.source_health?.[key], 36, `Ranking source ${key}`);
+  }
+  if (path === '/data/simulation_forecasts.json') {
+    // The offseason can have zero upcoming games. Draft coverage stays complete.
+    if (!validateSimulationForecasts(data) || !Array.isArray(data.stat_columns) || !data.stat_columns.length ||
+        new Set(data.draft.filter(p => p.pos === 'DST' && p.games === 17).map(p => p.team)).size !== 32)
+      throw new Error('Incomplete simulation forecasts');
+    requireFresh(data.generated_at, 36, 'Simulation publication');
+    requireFresh(data.evidence_generated_at, 36, 'Simulation input snapshot');
+  }
+  if (path === '/data/simulation_values/index.json') {
+    const latest = Array.isArray(data.snapshots) && data.snapshots.at(-1);
+    if (data.schema_version !== 1 || data.model_version !== SIMULATION_VALUE_VERSION || latest?.model_version !== data.model_version ||
+        !/^\d{4}-\d\d-\d\d$/.test(latest.date) || latest.path !== `${latest.date}.json` || latest.as_of !== data.updated_at)
+      throw new Error('Incomplete simulated player value history');
+    requireFresh(data.updated_at, 36, 'Simulation value publication');
+  }
+}
+
 const checked = new Set();
 const failures = [];
 for (const path of pending) {
@@ -26,24 +92,16 @@ for (const path of pending) {
     }
     const body = await response.text();
     if (!body.trim()) throw new Error('Empty response');
-    if (url.pathname.endsWith('.json')) {
-      const data = JSON.parse(body);
-      if (!data || typeof data !== 'object') throw new Error('Expected JSON object or array');
-      if (url.pathname === '/data/ranking_forecasts.json') {
-        if (data.schema_version !== 1 || Object.keys(data.formats || {}).length !== 12 || data.coverage?.teams !== 32)
-          throw new Error('Incomplete published ranking forecasts');
-        const age = Date.now() - Date.parse(data.generated_at);
-        if (!Number.isFinite(age) || age > 36 * 3600000 || age < -300000) throw new Error('Ranking publication is stale or future-dated');
-        for (const key of ['archive_checked_at', 'schedule_checked_at', 'defender_roster_checked_at']) {
-          const sourceAge = Date.now() - Date.parse(data.source_health?.[key]);
-          if (!Number.isFinite(sourceAge) || sourceAge > 36 * 3600000 || sourceAge < -300000)
-            throw new Error(`Ranking source is stale or undated: ${key}`);
-        }
-      }
-    }
-    if (url.pathname === '/' || url.pathname.endsWith('.html')) {
-      if (!/<html\b/i.test(body) || !/<main\b/i.test(body)) throw new Error('Expected website HTML with main content');
-      for (const match of body.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["']/gi)) {
+    if (url.pathname.endsWith('.json')) checkSnapshot(url.pathname, JSON.parse(body));
+    const page = url.pathname === '/' || url.pathname.endsWith('.html');
+    if (page && (!/<html\b/i.test(body) || !/<main\b/i.test(body))) throw new Error('Expected website HTML with main content');
+    if (!page && /^\s*<(?:!doctype|html)\b/i.test(body)) throw new Error('Expected asset, received HTML');
+    if (page || /\.m?js$/.test(url.pathname)) {
+      // Follow versioned module imports and new URL(..., import.meta.url) workers.
+      // Do not execute downloaded scripts or follow their data/provider URLs.
+      const references = page ? /<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["']/gi
+        : /\b(?:from\s*|import\s*\(?\s*|new\s+URL\s*\(\s*)["'](\.{0,2}\/[^"']+\.m?js(?:\?[^"']*)?)["']/g;
+      for (const match of body.matchAll(references)) {
         const asset = new URL(match[1], url);
         if (asset.origin === origin.origin && /\.(?:css|m?js)$/.test(asset.pathname)) pending.add(asset.href);
       }

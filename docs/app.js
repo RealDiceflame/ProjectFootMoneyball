@@ -12,8 +12,8 @@ import {validateRankings, validateReports, validateHistory, validateSpecialTeams
 import {classifyInjury} from "./injury-status.mjs?v=20260927-refresh1";
 import {observeBoardColumns} from "./board-layout.mjs?v=20260928-layout1";
 import {DRAFT_ALIASES_KEY, columnarDraftRows, validDraftAliases, migrateDraftedKeys, toggleDraftedKey} from "./draft-identity.mjs?v=20260927-refresh1";
-import {buildRankingBoard, validateRankingInputs, upcomingGames} from "./ranking-model.mjs?v=20261120-defenders2";
-import {buildSimulationBoard, validateSimulationForecasts} from './simulation-rankings.mjs?v=20261121-sim1';
+import {buildRankingBoard, validateRankingInputs, upcomingGames} from "./ranking-model.mjs?v=20261215-fixtures1";
+import {buildSimulationBoard, validateSimulationForecasts} from './simulation-rankings.mjs?v=20261215-fixtures1';
 
 const DATA_URL = "./data/rankings.json";
 const INTEL_URL = "./data/player_intel.json";
@@ -322,6 +322,8 @@ function sortRows(rows) {
       if (a !== null && b === null) return -1;
       if (a !== b) return (a - b) * direction;
     } else if (meta.kind === "positionRank") {
+      if (a == null && b != null) return 1;
+      if (a != null && b == null) return -1;
       const rankA = Number(String(a).replace(/\D/g, ""));
       const rankB = Number(String(b).replace(/\D/g, ""));
       if (rankA !== rankB) return (rankA - rankB) * direction;
@@ -764,9 +766,17 @@ function renderProjectionSummary(player) {
   const heading = document.createElement("div");
   heading.className = "volatility-heading";
   const title = document.createElement("h4");
-  title.textContent = "OutlierBaseline season projection";
+  const period = {draft: 'season', weekly: `Week ${state.forecast?.week ?? '—'}`, ros: 'rest-of-season'}[ui.horizon.value];
+  title.textContent = `OutlierBaseline ${period} projection`;
   const badge = document.createElement("span");
-  const summary = projectionSummary(player);
+  const summary = player.is_simulation ? {
+    label: 'OB Play Simulation',
+    rateLabel: 'Simulated points per scheduled game',
+    ageDetail: 'Player age where available',
+    explanation: ui.horizon.value === 'draft'
+      ? 'Full-season scenario based on current roles and neutral weather.'
+      : 'Simulated points for unstarted regular-season games. Later availability remains conditional.',
+  } : projectionSummary(player);
   badge.textContent = summary.label;
   heading.append(title, badge);
 
@@ -776,12 +786,16 @@ function renderProjectionSummary(player) {
   const projectionRange = numeric(player.projection_low) !== null && numeric(player.projection_high) !== null
     ? `${Number(player.projection_low).toFixed(0)}–${Number(player.projection_high).toFixed(0)}`
     : "—";
+  const pointLabel = {draft: 'Season points', weekly: 'Weekly points', ros: 'Rest-of-season points'}[ui.horizon.value];
+  const gameLabel = ui.horizon.value === 'draft'
+    ? expectedGames === null ? 'Full-season estimate' : `${expectedGames.toFixed(1)} expected games`
+    : `${expectedGames} scheduled ${expectedGames === 1 ? 'game' : 'games'} in this view`;
   metrics.append(
     volatilityMetric("Projected PPG", projectedPpg.toFixed(1), summary.rateLabel, "primary"),
-    volatilityMetric("Season points", projectedPoints.toFixed(1), expectedGames === null ? "Full-season estimate" : `${expectedGames.toFixed(1)} expected games`),
-    volatilityMetric("Projection range", projectionRange, "Model estimate ± one standard deviation"),
-    volatilityMetric("Age", numeric(player.age) === null ? "—" : String(Math.round(player.age)), summary.ageDetail),
+    volatilityMetric(pointLabel, projectedPoints.toFixed(1), gameLabel),
   );
+  if (projectionRange !== '—') metrics.append(volatilityMetric("Projection range", projectionRange, "Model estimate ± one standard deviation"));
+  metrics.append(volatilityMetric("Age", numeric(player.age) === null ? "—" : String(Math.round(player.age)), summary.ageDetail));
   const footer = document.createElement("div");
   footer.className = "projection-summary-footer";
   const explanation = document.createElement("p");
@@ -803,7 +817,7 @@ function renderProjectionSummary(player) {
 }
 
 function renderSeasonScoringChart(analytics, player) {
-  const projection = numeric(player.projected_points);
+  const projection = ui.horizon.value === 'draft' ? numeric(player.projected_points) : null;
   const data = [...analytics.seasons]
     .sort((left, right) => Number(left.season) - Number(right.season))
     .map(row => ({ label: String(row.season), value: row.fantasy_points, games: row.games, projection: false }));
@@ -860,7 +874,8 @@ function renderSeasonScoringChart(analytics, player) {
   shell.append(svg);
   const figure = document.createElement("figure");
   const caption = document.createElement("figcaption");
-  caption.textContent = "Actual regular-season scoring by year, plus the age-adjusted season projection using expected games.";
+  caption.textContent = projection === null ? "Actual regular-season scoring by year."
+    : "Actual regular-season scoring by year, plus the selected model’s full-season projection.";
   figure.append(shell, caption);
   return figure;
 }
@@ -964,7 +979,8 @@ function appendPlayerHistory(container, player) {
   const charts = document.createElement("div");
   charts.className = "history-charts";
   charts.append(renderSeasonScoringChart(analytics, player));
-  const expectedRange = renderExpectedRangeChart(analytics, player);
+  // Season history cannot supply a weekly range or uncertainty for another model.
+  const expectedRange = player.forecast_games ? null : renderExpectedRangeChart(analytics, player);
   if (expectedRange) charts.append(expectedRange);
   section.append(charts);
 
@@ -1086,7 +1102,7 @@ function openIntel(key, row) {
     ? `${row.current_team} · previously ${row.listed_team}`
     : row.current_team;
   const ageLabel = numeric(row.age) === null ? "" : ` · Age ${Math.round(row.age)}`;
-  ui.intelMeta.textContent = `${teamLabel} · ${row.pos}${ageLabel} · Overall rank ${row.overall_rank}`;
+  ui.intelMeta.textContent = `${teamLabel} · ${row.pos}${ageLabel} · ${row.overall_rank == null ? 'Unranked' : 'Overall rank ' + row.overall_rank}`;
   const fragment = document.createDocumentFragment();
   if (row.is_defense_forecast) {
     appendDefenderForecast(fragment, row);
@@ -1100,7 +1116,9 @@ function openIntel(key, row) {
   }
   if (row.forecast_games) {
     const details = document.createElement('section');
-    addIntelSection(details, 'OutlierBaseline forecast', `${row.projected_ppg ?? 'Unrated'} neutral points per game · ${row.appearances} recorded appearances. ${row.notes.join(' ')}`);
+    const rate = row.projected_ppg == null ? 'Unrated' : `${row.projected_ppg} ${row.is_simulation ? 'simulated' : 'neutral'} points per game`;
+    const evidence = row.is_simulation ? row.confidence : `${row.appearances} recorded appearances`;
+    addIntelSection(details, 'OutlierBaseline forecast', `${rate} · ${evidence}. ${row.notes.join(' ')}`);
     addIntelSection(details, 'Upcoming games', row.forecast_games.map(game => `Week ${game.week} vs ${game.opponent}: ${game.points ?? 'unrated'} points${game.out ? ' (Out)' : ''}${game.matchup_pct != null ? `; matchup ${game.matchup_pct >= 0 ? '+' : ''}${game.matchup_pct}%` : ''}`).join(' · ') || 'No unstarted regular-season games.');
     fragment.append(details);
   }
@@ -1333,8 +1351,23 @@ function updateSortIndicators() {
   });
 }
 
+function updateWeekChoices() {
+  const schedule = ui.model.value === 'simulation' ? state.simulation : state.inputs;
+  const weeks = schedule ? [...new Set(upcomingGames(schedule, Date.now()).map(game => game.week))] : [];
+  const selected = ui.week.value;
+  const choices = weeks.length ? weeks.map(week => [String(week), `Week ${week}`])
+    : [['', schedule ? 'No remaining weeks' : 'Schedule unavailable']];
+  if (ui.week.options.length !== choices.length || choices.some(([value, label], index) =>
+    ui.week.options[index].value !== value || ui.week.options[index].text !== label)) {
+    ui.week.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+    if (weeks.includes(Number(selected))) ui.week.value = selected;
+  }
+  ui.week.disabled = ui.horizon.value !== 'weekly' || !weeks.length;
+}
+
 function render() {
   if (!state.data) return;
+  updateWeekChoices();
   const allRows = rowsForCurrentBoard();
   state.visibleRows = sortRows(filterRows(allRows));
   updateSortIndicators();
@@ -1343,7 +1376,6 @@ function render() {
   const importText = personalAdpIsActive() ? ` · ${state.personalAdpMatches} personal ADP matches` : "";
   const horizonLabel = {draft: 'Draft outlook', weekly: `Week ${state.forecast?.week ?? '—'}`, ros: 'Rest of season'}[ui.horizon.value];
   ui.boardSummary.textContent = `${state.inputs ? 'OB Schedule & Defense v2' : 'Age Curve v1'} · ${horizonLabel} · showing ${state.visibleRows.length} of ${allRows.length} entries · ${draftedCount} drafted${importText} · click any heading to sort`;
-  ui.week.disabled = ui.horizon.value !== 'weekly';
   ui.kickers.disabled = ui.horizon.value !== 'draft' && ui.model.value !== 'simulation';
   ui.modelNote.textContent = state.inputs
     ? `${horizonLabel}: ${ui.horizon.value === 'draft' ? 'full-season outlook at today’s scoring rate and historical games estimate; not actual points already earned.' : 'unstarted regular-season games only; current Out excludes its matching game. IR and other future absences are not predicted.'} Evidence updated ${formatTimestamp(state.inputs.generated_at)} · ${state.inputs.defense.coverage.current_season_games} current-season games · ${Date.now() - Date.parse(state.inputs.generated_at) > 36 * 3600000 ? 'Evidence is older than 36 hours; showing the last saved forecast inputs. ' : ''}Experimental model; opponent adjustments capped at ±10%. ADP remains a separate draft-market reference.`
@@ -1496,10 +1528,12 @@ function bindEvents() {
 }
 
 let rankingsSignature = null, injuryClock = null, forecastClock = null;
-function forecastClockSignature(inputs) {
-  if (!inputs) return '';
+function forecastClockSignature(inputs, simulation) {
   const now = Date.now();
-  return JSON.stringify([upcomingGames(inputs, now).map(game => game.game_id),
+  const simulationClock = simulation && [upcomingGames(simulation, now).map(game => game.game_id),
+    now - Date.parse(simulation.evidence_generated_at) > 48 * 3600000];
+  if (!inputs) return JSON.stringify([simulationClock]);
+  return JSON.stringify([simulationClock, upcomingGames(inputs, now).map(game => game.game_id),
     injuryClockSignature(inputs.defense.personnel.status),
     now - Date.parse(inputs.defense.personnel.status.generated_at) > 48 * 3600000,
     now - Date.parse(inputs.defense.personnel.status.sources?.roster?.http_last_modified) > 7 * 86400000,
@@ -1531,7 +1565,8 @@ async function loadRankings(signal) {
     if (inputs && inputs.season !== data.projection_season) throw new Error('Ranking evidence and draft season do not match');
     const next = {data, intel, news, history, specialTeams, inputs, simulation};
     const signature = snapshotSignature([next, injuryClockSignature(news)]);
-    const changed = signature !== rankingsSignature;
+    const nextClock = forecastClockSignature(inputs, simulation);
+    const changed = signature !== rankingsSignature || nextClock !== forecastClock;
     const first = !state.data;
     if (changed) {
       const previousDrafted = snapshotSignature([...state.drafted].sort()), previousAliases = snapshotSignature(state.draftAliases);
@@ -1544,14 +1579,9 @@ async function loadRankings(signal) {
       if (snapshotSignature(state.draftAliases) !== previousAliases) saveJson(DRAFT_ALIASES_KEY, state.draftAliases);
     }
     Object.assign(state, next);
-    if (inputs) {
-      const selected = ui.week.value, weeks = [...new Set(upcomingGames(inputs, Date.now()).map(game => game.week))];
-      ui.week.replaceChildren(...weeks.map(week => new Option(`Week ${week}`, String(week))));
-      if (weeks.includes(Number(selected))) ui.week.value = selected;
-    }
     state.refreshFailed = false;
     injuryClock = injuryClockSignature(news);
-    forecastClock = forecastClockSignature(inputs);
+    forecastClock = nextClock;
     const intelStatus = state.intel.report_count
       ? `${state.intel.report_count} intel reports updated ${formatTimestamp(state.intel.generated_at)}`
       : "intel reports awaiting first update";
@@ -1603,10 +1633,11 @@ observeBoardColumns(ui.tableShell);
 startAutoRefresh(loadRankings, {
   canRefresh: () => !document.querySelector("dialog[open]"),
   onCheck: () => {
-    if (!state.data || (injuryClock === injuryClockSignature(state.news) && forecastClock === forecastClockSignature(state.inputs))) return;
+    if (!state.data || (injuryClock === injuryClockSignature(state.news) && forecastClock === forecastClockSignature(state.inputs, state.simulation))) return;
+    state.forecastCache = null;
     preserveView(render, [ui.tableShell]);
     injuryClock = injuryClockSignature(state.news);
-    forecastClock = forecastClockSignature(state.inputs);
+    forecastClock = forecastClockSignature(state.inputs, state.simulation);
   },
   onError: () => {
     state.refreshFailed = true;

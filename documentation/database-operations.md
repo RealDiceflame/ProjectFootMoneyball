@@ -92,8 +92,13 @@ python database_stats.py export-check --output-dir /new/private/stats-output --r
 Use new output/report paths outside the checkout, with existing parent folders.
 The export is read-only at the database. It accepts an output folder only when
 every included artifact matches. JSON content and ordered rows must match;
-differences in whitespace and file formatting are reported separately. Missing
-newer source metadata is reported rather than invented.
+differences in whitespace and file formatting are reported separately. When a
+correction returns to previously stored statistics, the database can hold the
+older collection details alongside the current observation's exact file hash.
+The exporter checks that hash before taking the newer collection time, source
+description and player credit change notes from the observed file. It records
+each such input in the comparison report. The database still supplies all
+statistics, and any remaining JSON difference fails the comparison.
 
 The workflow uploads comparison evidence, not the generated website files.
 `ready_for_cutover` remains false. Changing the live website's data source is a

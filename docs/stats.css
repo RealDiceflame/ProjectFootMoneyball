@@ -1,18 +1,15 @@
 /* Statistics has its own compact editorial layout; every rule stays scoped so
    shared rankings and box-score tables retain their existing presentation. */
 .stats-page {
-  --muted: #a8bcb2;
-  --line: rgba(220, 239, 229, .15);
-  --line-strong: rgba(220, 239, 229, .27);
-  --stats-surface: #0c241d;
-  background: #071b16;
+  --stats-surface: var(--panel);
+  background: var(--page);
 }
 .stats-page .topbar, .stats-page main, .stats-page footer { width: min(1360px, calc(100% - 64px)); }
 .stats-page main { padding: 30px 0 40px; }
 .stats-page .topbar { min-height: 84px; }
 .stats-page [hidden] { display: none !important; }
-.stats-page :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.stats-page .stats-kicker, .stats-page .stats-eyebrow { margin: 0 0 8px; color: var(--lime); font-size: 12px; line-height: 1.5; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.stats-page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.stats-page .stats-kicker, .stats-page .stats-eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 12px; line-height: 1.5; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
 
 /* A short masthead establishes the view; filters and real statistics immediately
    follow it rather than leaving an oversized empty introductory panel. */
@@ -24,14 +21,14 @@
 .stats-page .stats-views { display: flex; align-self: end; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
 .stats-page .stats-views a { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 0; border-bottom: 3px solid transparent; color: var(--muted); font-size: 15px; font-weight: 650; text-decoration: none; }
 .stats-page .stats-views a:hover { color: var(--ink); }
-.stats-page .stats-views a[aria-current="page"] { border-color: var(--lime); color: var(--lime); }
+.stats-page .stats-views a[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
 .stats-page .stats-controls { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: end; gap: 14px; }
 .stats-page .stats-controls label { display: grid; flex: 0 1 150px; min-width: 0; gap: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .stats-page .stats-controls label:last-child { flex-basis: 190px; }
-.stats-page .stats-controls select { width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: 10px 36px 10px 12px; border: 1px solid #617d70; border-radius: 3px; color: var(--ink); background: var(--stats-surface); font-size: 16px; contain: paint; text-overflow: ellipsis; }
+.stats-page .stats-controls select { width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: 10px 36px 10px 12px; border: 1px solid var(--edge); border-radius: 3px; color: var(--ink); background: var(--stats-surface); font-size: 16px; contain: paint; text-overflow: ellipsis; }
 .stats-page .stats-controls select:disabled { cursor: default; opacity: .65; }
 .stats-page #stats-status { grid-column: 1 / -1; margin: 12px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.stats-page #stats-status.stale { color: #ffc979; }
+.stats-page #stats-status.stale { color: var(--warning); }
 
 /* The overview is one continuous information band, not four oversized cards. */
 .stats-page .stats-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 30px; padding: 22px 0; border-bottom: 1px solid var(--line-strong); }
@@ -55,9 +52,9 @@
 /* Linked scorecards emphasize the two teams and recorded score, while dates,
    availability and the box-score destination occupy predictable small rows. */
 .stats-page .stats-game { display: block; color: var(--ink); text-decoration: none; }
-.stats-page .stats-game:hover { border-color: #8eaa9b; }
+.stats-page .stats-game:hover { border-color: var(--muted); }
 .stats-page .stats-game-meta { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-.stats-page .stats-game-week { margin: 0; color: var(--lime); font-size: 12px; line-height: 1.5; font-weight: 700; }
+.stats-page .stats-game-week { margin: 0; color: var(--accent); font-size: 12px; line-height: 1.5; font-weight: 700; }
 .stats-page .stats-game-time { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .stats-page .stats-game-team { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 12px 0; font-size: 15px; line-height: 1.4; }
 .stats-page .stats-game-team img { flex: 0 0 auto; width: 30px; height: 30px; object-fit: contain; }
@@ -66,7 +63,7 @@
 .stats-page .stats-game-team strong { flex: 0 0 auto; min-width: 2ch; margin-left: auto; font-size: 28px; line-height: 1.3; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
 .stats-page .stats-game-footer { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .stats-page .stats-game-status { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.stats-page .stats-game-link { margin: 0; color: var(--lime); font-size: 13px; line-height: 1.6; font-weight: 650; }
+.stats-page .stats-game-link { margin: 0; color: var(--accent); font-size: 13px; line-height: 1.6; font-weight: 650; }
 .stats-page .stats-game:hover .stats-game-link { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Player tables retain complete names and real totals. Explicitly reset shared
@@ -82,7 +79,7 @@
 .stats-page .stats-card tbody th { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .stats-page .stats-card td:last-child, .stats-page .stats-card thead th:last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .stats-page .stats-leader-value { font-size: 16px; font-weight: 650; }
-.stats-page .stats-card tbody tr:first-child td:last-child { color: var(--lime); font-weight: 750; }
+.stats-page .stats-card tbody tr:first-child td:last-child { color: var(--accent); font-weight: 750; }
 .stats-page .stats-card tbody tr:last-child > * { border-bottom: 0; }
 .stats-page .stats-player-team { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; font-weight: 400; }
 .stats-page .stats-empty { margin: 0; padding: 20px 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
@@ -94,14 +91,14 @@
 .stats-page .stats-sidebar h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.4; letter-spacing: -.015em; }
 .stats-page .stats-spotlight { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .stats-page .stats-spotlight .stats-eyebrow { font-size: 12px; letter-spacing: .06em; }
-.stats-page .stats-spotlight-value { display: block; margin: 5px 0; color: var(--lime); font-size: 32px; line-height: 1.25; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stats-page .stats-spotlight-value { display: block; margin: 5px 0; color: var(--accent); font-size: 32px; line-height: 1.25; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .stats-page .stats-small, .stats-page .stats-context-note { margin: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.stats-page .stats-context-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--lime); font-size: 13px; text-underline-offset: 3px; }
+.stats-page .stats-context-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 13px; text-underline-offset: 3px; }
 .stats-page .stats-quick-links { display: grid; padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--line); }
 .stats-page .stats-quick-links > a { display: grid; gap: 5px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .stats-page .stats-quick-links strong { font-size: 14px; line-height: 1.5; }
 .stats-page .stats-quick-links span { color: var(--muted); font-size: 12px; line-height: 1.65; }
-.stats-page .stats-quick-links a:hover strong { color: var(--lime); }
+.stats-page .stats-quick-links a:hover strong { color: var(--accent); }
 .stats-page .stats-data-note { padding-top: 20px; margin-top: 20px; }
 .stats-page .stats-data-note p { margin: 8px 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .stats-page .stats-data-note a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; text-underline-offset: 3px; }

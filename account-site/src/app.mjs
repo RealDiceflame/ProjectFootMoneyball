@@ -116,7 +116,7 @@ async function start() {
   script.addEventListener('load', () => {
     try {
       widget = window.turnstile.render('#security-check', {
-        sitekey: config.turnstileSiteKey, theme: 'dark', size: 'flexible',
+        sitekey: config.turnstileSiteKey, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', size: 'flexible',
         callback: token => { captchaToken = token; ready(); },
         'expired-callback': () => { captchaToken = ''; ready(); },
         'error-callback': () => { captchaToken = ''; ready(); message('The security check could not load. Refresh this page to try again.'); }

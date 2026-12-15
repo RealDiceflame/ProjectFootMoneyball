@@ -37,12 +37,36 @@ test('weekly excludes byes and started games; ROS equals its unstarted fixture s
   const weekly = build('weekly'), ros = build('ros');
   for (const row of weekly.rows) {
     const games = row.forecast_games.filter(game => game.week === weekly.week);
-    assert.equal(row.eligible, games.length > 0);
+    assert.equal(row.eligible, games.some(game => !game.out));
     if (!games.length) assert.equal(row.overall_rank, null);
     assert.ok(games.every(game => Date.parse(game.kickoff) > now));
   }
   for (const row of ros.rows.filter(row => row.projected_points !== null))
     assert.ok(Math.abs(row.projected_points - row.forecast_games.reduce((sum, game) => sum + game.points, 0)) < .011);
+});
+
+test('a current Out report removes the matching weekly rank only, retaining conditional later weeks', () => {
+  const candidate = build('draft').rows.find(row => row.pos === 'WR' && row.projected_ppg > 0 && row.team);
+  const {team, player_id, pos} = candidate, season = data.inputs.season;
+  const away = team === 'BUF' ? 'KC' : 'BUF';
+  const inputs = {...data.inputs, games: [4, 5].map(week => ({
+    game_id: `${season}_0${week}_${away}_${team}`, week, home: team, away,
+    kickoff: new Date(now + (week - 3) * 86400000).toISOString(), status: 'scheduled',
+  }))};
+  const news = {season, generated_at: new Date(now).toISOString(),
+    injury_context: {season, expected_week: 4, teams: [team], status: 'current'},
+    reports: {fixture: {player_id, pos, current_team: team, injury: {season, week: 4, report_status: 'Out'}}}};
+  const player = (horizon, week = null) => buildRankingBoard({...data, inputs, news}, settings, {now, horizon, week})
+    .rows.find(row => row.player_id === player_id);
+  const out = player('weekly', 4), later = player('weekly', 5);
+  assert.equal(out.projected_points, 0);
+  assert.equal(out.eligible, false);
+  for (const key of ['position_rank', 'overall_rank', 'vorp']) assert.equal(out[key], null);
+  assert.ok(later.eligible && later.projected_points > 0 && later.overall_rank > 0);
+  assert.equal(player('ros').projected_points, later.projected_points);
+  assert.ok(player('draft').projected_points > later.projected_points);
+  news.reports.fixture.injury.report_status = 'Questionable';
+  assert.ok(player('weekly', 4).overall_rank > 0);
 });
 
 test('defensive adjustments are bounded, scoring sensitive, and never use future games', () => {

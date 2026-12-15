@@ -1,4 +1,4 @@
-import {injuryFeed, filterInjuries, injuryCoverage, snapshotFreshness, leagueHeadlineCards} from "./home-data.mjs?v=20261027-home-editorial1";
+import {injuryFeed, filterInjuries, injuryCoverage, snapshotFreshness, leagueHeadlineCards} from "./home-data.mjs?v=20261215-tools1";
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 const INJURY_PAGE_SIZE = 4;
@@ -60,7 +60,15 @@ function updateNewsStatus(bundle, cards = leagueHeadlineCards(bundle), refreshFa
 }
 
 function renderSourcePlayers(bundle, cards = leagueHeadlineCards(bundle)) {
-  $("league-news-list").replaceChildren(...cards.map((card, index) => {
+  const list = $("league-news-list"), scroll = list.scrollTop;
+  const focused = document.activeElement?.closest("#league-news-list .home-clip");
+  // Anchor to a story instead of a pixel when new headlines arrive above a reader.
+  // At the top, an unfocused feed should still show the latest lead story.
+  const previous = scroll > 0 ? [...list.querySelectorAll(".home-clip")] : [];
+  const top = previous.length || focused ? list.getBoundingClientRect().top : 0;
+  const anchor = scroll > 0 ? previous.find(link => link.parentElement.getBoundingClientRect().bottom > top) : focused;
+  const offset = anchor && anchor.getBoundingClientRect().top - top;
+  list.replaceChildren(...cards.map((card, index) => {
     // Preserve chronological order; a missing portrait never changes the lead story.
     const article = el("article", undefined, `home-source-card${index === 0 ? " home-lead-story" : ""}`), link = el("a", undefined, "home-clip");
     link.href = card.url; link.target = "_blank"; link.rel = "noopener noreferrer";
@@ -75,21 +83,36 @@ function renderSourcePlayers(bundle, cards = leagueHeadlineCards(bundle)) {
     article.append(link); if (card.players.length) article.append(players); return article;
   }));
   updateNewsStatus(bundle, cards);
-  if (!cards.length) $("league-news-list").append(el("p", "Try the source links below.", "home-small"));
+  if (!cards.length) list.append(el("p", "Try the source links below.", "home-small"));
+  if (!focused && !scroll) return;
+  const links = [...list.querySelectorAll(".home-clip")];
+  const replacement = anchor && links.find(link => link.href === anchor.href);
+  list.scrollTop = replacement
+    ? list.scrollTop + replacement.getBoundingClientRect().top - list.getBoundingClientRect().top - offset
+    : scroll;
+  if (focused) (links.find(link => link.href === focused.href) || list).focus({preventScroll: true});
 }
 
 function renderInjuries() {
+  const focused = document.activeElement?.closest("#home-injury-list article");
+  const list = $("home-injury-list");
   const rows = filterInjuries(injuries, $("injury-search").value, $("injury-filter").value);
   $("injury-count").textContent = `${rows.length} report${rows.length === 1 ? "" : "s"}`;
-  $("home-injury-list").replaceChildren(...rows.slice(0, shown).map(row => {
+  list.replaceChildren(...rows.slice(0, shown).map(row => {
     const card = el("article", undefined, "home-injury"), body = el("div"), heading = el("div", undefined, "home-injury-heading");
+    card.dataset.playerKey = row.key;
     body.append(el("h3", row.player), el("span", `${row.team} · ${row.pos}`, "home-small"));
     const badge = el("span", row.risk ? "RISK" : row.current ? "CURRENT REPORT" : row.freshness === "historical" ? "PAST REPORT" : "UNVERIFIED", `home-badge${row.risk ? " home-risk" : ""}`);
     heading.append(portrait(row), body, badge);
     card.append(heading); injuryDetails(card, row); return card;
   }));
-  if (!rows.length) $("home-injury-list").append(el("p", injuries.length ? "No reports match your filters." : NO_INJURY_REPORTS, "home-small"));
+  if (!rows.length) list.append(el("p", injuries.length ? "No reports match your filters." : NO_INJURY_REPORTS, "home-small"));
   $("injury-more").hidden = rows.length <= shown;
+  if (focused) {
+    // Several players can share a team source URL. Keep focus on the same player.
+    const card = [...list.children].find(item => item.dataset.playerKey === focused.dataset.playerKey);
+    (card?.querySelector("a") || $("injury-search")).focus({preventScroll: true});
+  }
 }
 
 async function loadInjuries() {
@@ -111,15 +134,15 @@ async function loadInjuries() {
     $("injury-freshness").classList.toggle("stale", freshness.stale);
     for (const id of ["injury-search", "injury-filter", "injury-more"]) $(id).disabled = false;
     if (injuriesChanged) renderInjuries();
-    if (cardsChanged) {
-      const scroll = $("league-news-list").scrollTop;
-      renderSourcePlayers(bundle, cards); $("league-news-list").scrollTop = scroll;
-    } else {
-      updateNewsStatus(bundle);
-    }
+    if (cardsChanged) renderSourcePlayers(bundle, cards);
+    else updateNewsStatus(bundle, cards);
   } catch {
     if (newsBundle) {
-      injuries = injuryFeed(newsBundle); renderInjuries();
+      const saved = injuryFeed(newsBundle);
+      if (JSON.stringify(saved) !== JSON.stringify(injuries)) {
+        injuries = saved;
+        renderInjuries();
+      }
       updateInjuryCoverage(newsBundle, injuries);
       const freshness = snapshotFreshness(newsBundle.generated_at);
       $("injury-freshness").textContent = `${freshnessText(freshness)} · ${SAVED_DATA_STATUS}`;

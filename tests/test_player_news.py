@@ -514,6 +514,19 @@ def test_same_league_week_does_not_advance_after_a_team_game_and_expires_tuesday
     assert tuesday["expected_week"] == 4 and tuesday["status"] == "behind"
     assert tuesday["latest_report_week"] == 3
     assert tuesday["valid_from"] == "2026-09-29T00:00:00-04:00"
+    assert tuesday["awaiting_until"] == "2026-09-30T12:00:00-04:00"
+    _, injury = _injury_event({"player": "Starter Runner", "team": "BUF", "pos": "RB"}, rows, tuesday)
+    assert not injury["current"] and injury["freshness"] == "historical"
+
+
+def test_new_report_window_ends_by_wednesday_noon_or_first_game_day_and_never_covers_older_data():
+    tuesday = datetime(2026, 9, 29, 10, tzinfo=timezone.utc)
+    deadline = datetime(2026, 9, 30, 16, tzinfo=timezone.utc)
+    assert "awaiting_until" not in _injury_context(_injury_rows(), 2026, deadline, INJURY_SCHEDULE)
+    early_game = {"season": 2026, "games": [dict(INJURY_SCHEDULE["games"][-1], gameday="2026-09-29")]}
+    assert "awaiting_until" not in _injury_context(_injury_rows(), 2026, tuesday, early_game)
+    for rows in (_injury_rows(2026, 2), _injury_rows(2025, 3), _injury_rows(2026, 4), pd.DataFrame()):
+        assert "awaiting_until" not in _injury_context(rows, 2026, tuesday, INJURY_SCHEDULE)
 
 
 def test_byes_and_unverified_weeks_never_make_latest_reports_current():

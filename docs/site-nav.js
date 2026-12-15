@@ -9,6 +9,23 @@ const menus = [
 ];
 const nav = document.querySelector(".topnav"), page = location.pathname.split("/").pop() || "index.html";
 const mainContent = document.querySelector("main");
+const header = document.querySelector(".topbar");
+if (header) {
+  const leagues = ["NFL", "NBA", "MLB", "NHL", "CFL"];
+  const query = new URLSearchParams(location.search).get("league")?.toUpperCase();
+  const current = page === "sports.html" ? (leagues.slice(1).includes(query) ? query : "NBA") : "NFL";
+  const switcher = document.createElement("nav");
+  switcher.className = "league-switcher";
+  switcher.setAttribute("aria-label", "Sports leagues");
+  for (const league of leagues) {
+    const link = document.createElement("a");
+    link.href = league === "NFL" ? "./" : "sports.html?league=" + league.toLowerCase();
+    link.textContent = league;
+    if (league === current) link.setAttribute("aria-current", "true");
+    switcher.append(link);
+  }
+  header.after(switcher);
+}
 if (mainContent && !document.querySelector(".home-skip, .site-skip")) {
   if (!mainContent.id) mainContent.id = "main-content";
   mainContent.tabIndex = -1;

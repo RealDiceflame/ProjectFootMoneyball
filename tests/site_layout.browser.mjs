@@ -39,6 +39,62 @@ after(async () => {
   }
 });
 
+test("reading modes persist between leagues and synchronize across tabs", async () => {
+  const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+  try {
+    const first = await context.newPage();
+    await first.goto(base + "/index.html");
+    const choice = first.getByLabel("Page background");
+    assert.deepEqual(await choice.locator("option").allTextContents(), ["Aged paper", "White", "Dark mode"]);
+    assert.equal(await choice.inputValue(), "paper");
+    const colors = page => page.evaluate(() => [getComputedStyle(document.body).backgroundColor,
+      getComputedStyle(document.querySelector(".topbar")).backgroundColor, getComputedStyle(document.documentElement).colorScheme]);
+    assert.deepEqual(await colors(first), ["rgb(243, 232, 210)", "rgb(16, 39, 70)", "light"]);
+    await choice.selectOption("dark");
+    const second = await context.newPage();
+    await second.goto(base + "/sports.html?league=nhl");
+    await second.locator("#sports-team:enabled").waitFor();
+    assert.deepEqual(await colors(second), ["rgb(9, 21, 38)", "rgb(16, 39, 70)", "dark"]);
+    if (process.env.LAYOUT_SCREENSHOTS) {
+      await second.screenshot({path: resolve(process.env.LAYOUT_SCREENSHOTS, "nhl-dark.png")});
+      await first.screenshot({path: resolve(process.env.LAYOUT_SCREENSHOTS, "index-dark.png")});
+    }
+    await second.getByLabel("Page background").selectOption("white");
+    await first.waitForFunction(() => document.documentElement.dataset.theme === "white");
+    assert.equal(await choice.inputValue(), "white");
+    await first.goto(base + "/rankings.html");
+    await first.locator("#table-body tr").first().waitFor();
+    assert.deepEqual(await colors(first), ["rgb(255, 255, 255)", "rgb(16, 39, 70)", "light"]);
+    if (process.env.LAYOUT_SCREENSHOTS) await first.screenshot({path: resolve(process.env.LAYOUT_SCREENSHOTS, "rankings-white.png")});
+    await choice.selectOption("paper");
+    for (const width of [1440, 1131, 1025, 768, 481, 390, 320]) {
+      await first.setViewportSize({width, height: 900});
+      const fits = await choice.evaluate(select => {
+        const box = select.getBoundingClientRect(), style = getComputedStyle(select);
+        const canvas = document.createElement("canvas").getContext("2d");
+        canvas.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+        const label = canvas.measureText(select.selectedOptions[0].text).width;
+        return box.left >= 0 && box.right <= innerWidth + 1 && box.height >= 44 &&
+          (innerWidth <= 480 || select.clientWidth >= label + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
+      });
+      assert.ok(fits, "Theme control fits at " + width);
+    }
+  } finally { await context.close(); }
+});
+
+test("reading mode controls work when local preferences are unavailable", async () => {
+  const context = await browser.newContext({viewport: {width: 320, height: 760}});
+  try {
+    await context.addInitScript(() => Object.defineProperty(window, "localStorage", {get() { throw new Error("Unavailable"); }}));
+    const page = await context.newPage();
+    await page.goto(base + "/index.html");
+    const picker = page.getByLabel("Page background");
+    assert.equal(await picker.inputValue(), "paper");
+    await picker.selectOption("dark");
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  } finally { await context.close(); }
+});
+
 const pages = [
   ["index", "#home-injury-list article, #home-injury-list p"],
   ["rankings", "#table-body tr"], ["special-teams", "#special-body tr"],
@@ -209,17 +265,18 @@ for (const [name, ready, route] of pages) test(`${name}: responsive layout and r
         assert.equal(editorial.readable, true, `News headlines wrap without clipping at every width: ${JSON.stringify(editorial.clippedHeadlines)}`);
         assert.equal(editorial.updatesReadable, true, "Compact announcements keep their copy and links fully visible");
         assert.deepEqual(await page.locator(".home-updates article h3").allTextContents(),
-          ["League simulations", "Player history and draft analysis"], "Approved announcements remain without the archived league prototype");
+          ["NBA, MLB, NHL and CFL scoreboards", "Trade calculator", "Draft calculator", "League simulations", "Player history and draft analysis"], "Published tools are announced in release order");
         assert.deepEqual(await page.locator(".home-updates article a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
-          ["league.html#bracket-heading", "projection.html"], "Announcements use the approved destinations without a draft-round jump");
+          ["sports.html?league=nba", "trade.html", "draft.html", "league.html#bracket-heading", "projection.html"], "Announcements use the approved destinations without a draft-round jump");
         assert.deepEqual(await page.locator(".home-updates article a").allTextContents(),
-          ["View simulations ↗", "View player history ↗"], "Announcements use the approved link labels");
+          ["View scoreboards ↗", "Compare a trade ↗", "Plan a pick ↗", "View simulations ↗", "View player history ↗"], "Announcements use the approved link labels");
         assert.deepEqual(await page.locator(".home-feed-grid > *").evaluateAll(sections => sections.map(section => section.getAttribute("aria-labelledby"))),
           ["highlights-heading", "injury-heading", "explore-heading"], "Document and keyboard reading order is news, injuries, then tools");
-        assert.deepEqual(await page.locator("#explore .home-tool-grid > a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
-          ["rankings.html", "special-teams.html", "projection.html", "survivor.html", "league.html", "odds.html", "stats.html", "values.html"], "All eight published tool destinations are discoverable");
+        const shortcuts = await page.locator("#explore a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+        const destinations = await page.locator(".lab-nav-menu a").evaluateAll(links => [...new Set(links.map(link => link.pathname.split("/").pop()))]);
+        assert.deepEqual(shortcuts.sort(), destinations.sort(), "Every tool page in navigation is linked exactly once in Explore tools");
+        assert.equal(await page.locator(".home-header-link").isVisible(), true, "The shortcut is available at every width");
         assert.equal(await page.locator("#explore").count(), 1, "Explore tools is moved, not duplicated");
-        assert.equal(await page.locator(".home-tool-grid > a").count(), 8);
         const compact = await page.evaluate(() => {
           const grid = document.querySelector("#explore .home-tool-grid");
           const cards = [...grid.children];
@@ -233,7 +290,7 @@ for (const [name, ready, route] of pages) test(`${name}: responsive layout and r
           return {children: cards.map(card => [...card.children].map(child => child.tagName)),
             textVisible: cards.every(card => [card.querySelector("h3"), card.querySelector("p")].every(element => element && textFits(element)))};
         });
-        assert.deepEqual(compact.children, Array.from({length: 8}, () => ["H3", "P"]), "Each tool contains a title and useful short description");
+        assert.deepEqual(compact.children, Array.from({length: shortcuts.length - 1}, () => ["H3", "P"]), "Each tool contains a title and useful short description");
         assert.equal(compact.textVisible, true, "Every tool title and description remains fully visible without clipping");
         const scoreControls = await page.evaluate(() => {
           const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();

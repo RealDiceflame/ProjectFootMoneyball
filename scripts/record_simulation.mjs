@@ -2,6 +2,7 @@ import {readFile, writeFile, rename} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareSimulation, runMatchup, SIMULATION_VERSION} from '../docs/matchup-simulation.mjs';
+import {isUpcomingFixture} from '../docs/forecast-fixtures.mjs';
 
 const root = resolve(import.meta.dirname || new URL('..', import.meta.url).pathname, '..');
 const read = async name => JSON.parse(await readFile(resolve(root, `docs/data/${name}.json`), 'utf8'));
@@ -29,7 +30,7 @@ for (const [index, game] of inputs.games.entries()) {
   const full = compact(runMatchup(prepared, {...game, weather: null}, {iterations, seed: `draft:${game.game_id}`, draftScenario: true}));
   full.players.forEach(row => addDraft(row));
   for (const [team, points] of Object.entries(full.defenses)) addDraft({player_id: `DST:${team}`, player: `${team} D/ST`, team, pos: 'DST'}, points);
-  if (Date.parse(game.kickoff) > now) {
+  if (isUpcomingFixture(game, inputs.season, now)) {
     const result = compact(runMatchup(prepared, game, {iterations, seed: `forecast:${game.game_id}`}));
     games.push({...game, ...result});
   }
