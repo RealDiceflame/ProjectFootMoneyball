@@ -102,6 +102,26 @@ def refresh_stage(command, paths, *, root=ROOT, run=subprocess.run):
     return False
 
 
+def awaiting_injury_reports(results, completed_at):
+    """Allow a healthy collector to sync while the new week's first reports are pending."""
+    if any(row["execution_status"] != "success" for row in results.values()):
+        return False
+    if {name for name, row in results.items() if row["status"] in DEGRADED} != {"news"}:
+        return False
+    providers = results["news"].get("providers", {})
+    if {name for name, row in providers.items() if row["status"] in DEGRADED} != {"injuries"}:
+        return False
+    injury = providers["injuries"]
+    try:
+        checked = datetime.fromisoformat(injury["attempted_at"])
+        deadline = datetime.fromisoformat(injury["awaiting_until"])
+        return (injury["status"] == "behind" and injury["latest_report_season"] == injury["season"]
+                and injury["latest_report_week"] + 1 == injury["expected_week"]
+                and checked <= completed_at < deadline and (deadline - checked).total_seconds() <= 36 * 3600)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def main():
     previous = read_snapshot(STATUS)
     started = datetime.now(timezone.utc).isoformat()
@@ -128,6 +148,8 @@ def main():
                 "latest_report_season": context.get("latest_report_season"),
                 "note": context.get("note", "Injury coverage requires current-week reports."),
             }
+            if context.get("awaiting_until"):
+                extra["injuries"]["awaiting_until"] = context["awaiting_until"]
         results[name] = source_result(name, ok, snapshot, previous.get("sources", {}).get(name, {}), ended, extra_providers=extra)
         if name == "news":
             headlines = snapshot.get("league_news", {})
@@ -137,16 +159,24 @@ def main():
                 "last_success": headlines.get("updated_at") if ready and ok else previous.get("sources", {}).get("headlines", {}).get("last_success"),
                 "data_updated_at": headlines.get("updated_at"), "note": headlines.get("source", "NFL RSS")
                     if ready else "Headline providers failed; previous stories retained. Roster/injury refresh is independent."}
-    payload = {"started_at": started, "completed_at": datetime.now(timezone.utc).isoformat(),
+    completed = datetime.now(timezone.utc)
+    waiting = awaiting_injury_reports(results, completed)
+    payload = {"started_at": started, "completed_at": completed.isoformat(),
                "schedule": "00:00, 06:00, 12:00, 18:00 America/New_York; scheduling is best effort",
                "execution_status": "success" if all(row["execution_status"] == "success" for row in results.values()) else "partial_failure",
                "status": "partial_failure" if any(row["status"] in DEGRADED for row in results.values()) else "success",
                "sources": results}
+    if waiting:
+        # Keep the public partial-failure and last-success timestamps truthful.
+        # Only the automatic sync gate treats the expected delay as non-fatal.
+        deadline = results["news"]["providers"]["injuries"]["awaiting_until"]
+        payload["pending_injury_reports_until"] = deadline
+        print(f"Awaiting this week's first injury reports until {deadline}. Current health is unknown.", flush=True)
     STATUS.parent.mkdir(parents=True, exist_ok=True)
     temp = STATUS.with_suffix(".json.tmp")
     temp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     temp.replace(STATUS)
-    return 0 if payload["status"] == "success" else 1
+    return 0 if payload["status"] == "success" or waiting else 1
 
 
 if __name__ == "__main__":

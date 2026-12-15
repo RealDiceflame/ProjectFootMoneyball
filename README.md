@@ -1,5 +1,7 @@
 # OutlierBaseline
 
+Use the league bar for NFL, NBA, MLB, NHL and CFL. See [scores, team views and standings](documentation/sports.md) for coverage, data sources and refresh checks. The header's background picker switches between aged paper (default), white and dark mode. The choice is stored only in the current browser for this site.
+
 ## PostgreSQL preparation
 
 The optional [statistics database foundation](documentation/stats-database.md)
@@ -14,7 +16,7 @@ in the scheduled sync.
 
 ## Home page
 
-Open <https://outlierbaseline.com/> for a compact score strip, an editorial news lead and secondary headlines beside saved injury reports, and a Player Value Lab feature. Eight tool links cover player rankings, kickers and defenses, projections, matchups and survivor planning, league simulations, odds, recorded game statistics, and player values. Dated product updates follow the analytics tools. Rankings live at <https://outlierbaseline.com/rankings.html>; their existing browser settings, imported ADP and drafted markers are unchanged. The shared navigation includes Home alongside Stats, Fantasy, Labs and Betting.
+Open <https://outlierbaseline.com/> for the NFL score strip, headlines, injury reports and player values. Explore tools links to rankings, kickers and defenses, projections, matchups, survivor planning, league simulations, odds, game statistics, values, and the trade and draft calculators. [Rankings](https://outlierbaseline.com/rankings.html) retain existing browser settings, imported ADP and drafted markers. NFL navigation includes Home, Stats, Fantasy, Labs and Betting.
 
 The homepage opens with “Be an Outlier. Know your Baseline.” and a weekly reported-score strip. Cards show team logos and link to game box scores; the default week changes 24 hours before the next week's first kickoff. Scores refresh independently of rankings, about every 15 minutes near games and every six hours otherwise. They are not a live game-clock feed. See [scoreboard sources, scheduling and safeguards](documentation/scoreboard.md) and [the saved team/player game-stat archive](documentation/game-stats.md).
 

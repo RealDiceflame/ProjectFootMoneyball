@@ -45,17 +45,17 @@ function drawDistribution(result, key) {
   const low = Math.min(data[0].start, stats.mean - stats.sd), high = Math.max(data.at(-1).end + 1, stats.mean + stats.sd);
   const peak = Math.max(...data.map(bin => bin.probability)) * 1.2;
   const x = value => 60 + (value - low) / (high - low) * 670, y = value => 245 - value / peak * 210;
-  chart.append(svg("rect", {x: x(stats.mean - stats.sd), y: 30, width: x(stats.mean + stats.sd) - x(stats.mean - stats.sd), height: 215, fill: "#d7ff54", opacity: .1}));
+  chart.append(svg("rect", {x: x(stats.mean - stats.sd), y: 30, width: x(stats.mean + stats.sd) - x(stats.mean - stats.sd), height: 215, fill: "var(--accent)", opacity: .1}));
   for (let i = 0; i <= 4; i++) {
     const value = peak * i / 4;
-    chart.append(svg("line", {x1: 60, x2: 730, y1: y(value), y2: y(value), stroke: "#365145"}), svg("text", {x: 52, y: y(value) + 5, "text-anchor": "end"}, pct(value)));
+    chart.append(svg("line", {x1: 60, x2: 730, y1: y(value), y2: y(value), stroke: "var(--line)"}), svg("text", {x: 52, y: y(value) + 5, "text-anchor": "end"}, pct(value)));
   }
   for (const bin of data) {
-    const rect = svg("rect", {x: x(bin.start) + 1, y: y(bin.probability), width: Math.max(1, x(bin.end + 1) - x(bin.start) - 2), height: 245 - y(bin.probability), fill: key === "margin" && bin.end < 0 ? "#8cc6ff" : "#d7ff54", opacity: .85});
+    const rect = svg("rect", {x: x(bin.start) + 1, y: y(bin.probability), width: Math.max(1, x(bin.end + 1) - x(bin.start) - 2), height: 245 - y(bin.probability), fill: key === "margin" && bin.end < 0 ? "var(--blue)" : "var(--accent)", opacity: .85});
     rect.append(svg("title", {}, `${bin.start} to ${bin.end} points: ${pct(bin.probability)}`)); chart.append(rect);
   }
-  if (low < 0 && high > 0) chart.append(svg("line", {x1: x(0), x2: x(0), y1: 28, y2: 245, stroke: "#8cc6ff", "stroke-dasharray": "4 4"}));
-  chart.append(svg("line", {x1: x(stats.mean), x2: x(stats.mean), y1: 28, y2: 245, stroke: "#ffffff", "stroke-width": 2}));
+  if (low < 0 && high > 0) chart.append(svg("line", {x1: x(0), x2: x(0), y1: 28, y2: 245, stroke: "var(--blue)", "stroke-dasharray": "4 4"}));
+  chart.append(svg("line", {x1: x(stats.mean), x2: x(stats.mean), y1: 28, y2: 245, stroke: "var(--ink)", "stroke-width": 2}));
   for (let i = 0; i <= 6; i++) {
     const value = low + (high - low) * i / 6;
     chart.append(svg("text", {x: x(value), y: 267, "text-anchor": "middle"}, String(Math.round(value))));

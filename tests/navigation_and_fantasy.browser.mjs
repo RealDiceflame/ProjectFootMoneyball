@@ -101,7 +101,7 @@ test("public prototype routes return 404 and cannot reach the archived test fixt
   } finally { await context.close(); }
 });
 
-test("public pages omit My leagues while retaining Fantasy tools and existing saved league data", async () => {
+test("public pages omit My leagues, keep saved league data and reserve Fantasy tools for NFL pages", async () => {
   const {context, page} = await openPage();
   const pages = (await readdir(root)).filter(name => name.endsWith(".html"));
   let sequence = 0;
@@ -115,13 +115,21 @@ test("public pages omit My leagues while retaining Fantasy tools and existing sa
     for (const name of pages) {
       const response = await page.goto(`${base}/${name}`);
       assert.equal(response.status(), 200, name);
-      await page.locator(".lab-navigation").waitFor();
+      await page.locator(".league-switcher").waitFor();
+      assert.deepEqual(await page.locator(".league-switcher a").allTextContents(), ["NFL", "NBA", "MLB", "NHL", "CFL"]);
       assert.equal(await page.getByRole("link", {name: /My leagues|Try a local league setup/i}).count(), 0, name);
       const prototypeLinks = await page.locator("a[href], script[src], link[href]").evaluateAll(elements => elements
         .map(element => element.getAttribute("href") || element.getAttribute("src"))
         .filter(value => /(?:fantasy\.(?:html|js|css)|fantasy-leagues\.mjs)(?:[?#]|$)/i.test(value)));
       assert.deepEqual(prototypeLinks, [], `${name} has no prototype links or assets`);
-      assert.deepEqual(await navGroup(page, "Fantasy").locator("a").allTextContents(), ["Player rankings", "Kickers & D/ST", "Player values", "Trade calculator", "Draft calculator"]);
+      if (name === "sports.html") {
+        assert.equal(await page.locator(".lab-navigation, .lab-nav-menu, .topnav").count(), 0);
+        assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores & schedule", "Leaders", "Standings", "Teams"]);
+        assert.equal(await page.getByRole("link", {name:/Labs|Fantasy|Rankings|Calculator/i}).count(), 0);
+      } else {
+        await page.locator(".lab-navigation").waitFor();
+        assert.deepEqual(await navGroup(page, "Fantasy").locator("a").allTextContents(), ["Player rankings", "Kickers & D/ST", "Player values", "Trade calculator", "Draft calculator"]);
+      }
       assert.equal(await page.evaluate(key => localStorage.getItem(key), STORAGE_KEY), saved, `${name} preserves the saved league verbatim`);
     }
     assert.equal((await page.goto(base + "/fantasy.html")).status(), 404);
@@ -519,8 +527,32 @@ test("homepage header Explore tools link scrolls and focuses its section using t
     assert.equal(await page.evaluate(() => window.homeExploreDocument === document), true, "The jump retains the existing homepage document");
     const section = page.locator("#explore"), bounds = await page.locator("#explore-heading").boundingBox();
     assert.ok(bounds.y >= -1 && bounds.y + bounds.height <= 1001, "The tools section heading is visible after the jump");
-    assert.deepEqual(await section.locator(".home-tool-grid > a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
-      ["rankings.html", "special-teams.html", "projection.html", "survivor.html", "league.html", "odds.html", "stats.html", "values.html"], "All eight tools remain available at the jump target");
+    assert.deepEqual(await section.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      ["matchup.html", "rankings.html", "values.html", "trade.html", "draft.html", "special-teams.html", "projection.html", "survivor.html", "league.html", "stats.html", "odds.html"], "All published tools remain available at the jump target");
+  } finally { await context.close(); }
+});
+
+test("mobile navigation keeps the homepage tools shortcut reachable alongside the full menu", async () => {
+  const {context, page} = await openPage(mobileOptions, "/");
+  try {
+    const tools = page.getByRole("link", {name: "Explore tools", exact: true});
+    const menu = page.locator(".site-nav-toggle");
+    for (const width of [320, 390, 768, 1024]) {
+      await page.setViewportSize({width, height: 844});
+      await page.evaluate(() => scrollTo(0, 0));
+      const button = await menu.boundingBox(), link = await tools.boundingBox();
+      assert.ok(button && link && link.width >= 44 && link.height >= 44);
+      assert.ok(button.x + button.width <= link.x + 1 && link.x + link.width <= width + 1, "Menu and shortcut fit side by side");
+      await menu.tap(); await waitForMobileMenu(page, true);
+      const panel = await page.locator("#site-nav-links").boundingBox();
+      assert.ok(panel.width >= link.x + link.width - button.x - 1, "Expanded menu spans the header");
+      await tools.tap(); await waitForMobileMenu(page, false);
+      await page.waitForFunction(() => {
+        const rect = document.querySelector("#explore-heading").getBoundingClientRect();
+        return location.hash === "#explore" && rect.top >= -1 && rect.bottom <= innerHeight;
+      });
+      await assertNoOverflow(page, `Homepage tools at ${width}px`);
+    }
   } finally { await context.close(); }
 });
 
@@ -596,6 +628,51 @@ test("homepage editorial lead follows the newest valid story while preserving so
     assert.equal(await lead.count(), 0, "An empty feed does not retain an outdated featured story");
     assert.equal(await list.locator(".home-source-card").count(), 0);
     assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("homepage refresh keeps the reader on the same story and the same injury source", async () => {
+  const {context, page} = await openPage(mobileOptions, "/");
+  const time = Date.parse("2026-09-20T18:00:00Z");
+  const story = i => ({title: `League news story ${i} with a detailed update from the field`,
+    url: `https://www.espn.com/nfl/story/${i}`, published_at: new Date(time - i * 60000).toISOString()});
+  const report = player => ({player, player_id: player, pos: "RB", team: "BUF",
+    injury: {name: "Knee", report_status: "Questionable", week: 2},
+    events: [{category: "Injury", source: {url: "https://www.espn.com/nfl/team/injuries/_/name/buf"}}]});
+  const bundle = {season: 2026, generated_at: new Date(time).toISOString(),
+    injury_context: {season: 2026, expected_week: 2, valid_from: "2026-09-20T00:00:00Z", valid_until: "2026-09-21T00:00:00Z"},
+    reports: {a: report("Alex Player"), b: report("Bill Player")},
+    league_news: {status: "ok", updated_at: new Date(time).toISOString(), items: Array.from({length: 20}, (_, i) => story(i))}};
+  let offline = false;
+  try {
+    await context.route("**/data/player_news.json", route => offline ? route.fulfill({status: 503}) : route.fulfill({json: bundle}));
+    await page.clock.install({time: new Date(time)}); await page.reload();
+    const storyLink = page.locator('#league-news-list a[href="https://www.espn.com/nfl/story/9"]');
+    await storyLink.focus();
+    const offset = () => storyLink.evaluate(link => link.getBoundingClientRect().top - document.querySelector("#league-news-list").getBoundingClientRect().top);
+    const before = await offset();
+    assert.ok(await page.locator("#league-news-list").evaluate(list => list.scrollTop > 0));
+    bundle.league_news.items.unshift(story(-1));
+    await page.clock.fastForward(60001);
+    await page.waitForFunction(() => document.querySelector(".home-lead-story a")?.href.endsWith("/-1"));
+    assert.equal(await storyLink.evaluate(link => document.activeElement === link), true);
+    assert.ok(Math.abs(await offset() - before) <= 1, "A new lead does not shift a reader to another headline");
+    const reportLink = page.locator("#home-injury-list article").filter({hasText: "Bill Player"}).locator("a");
+    await reportLink.focus();
+    await reportLink.evaluate(link => { window.savedReportLink = link; });
+    offline = true;
+    await page.clock.fastForward(60001);
+    await page.waitForFunction(() => document.querySelector("#injury-freshness").textContent.includes("Couldn’t refresh"));
+    assert.equal(await page.evaluate(() => window.savedReportLink === document.activeElement), true, "Outages preserve unchanged report links");
+    offline = false;
+    bundle.reports.b.injury.report_status = "Out";
+    await page.clock.fastForward(60001);
+    await page.waitForFunction(() => document.querySelector("#home-injury-list article h3").textContent === "Bill Player");
+    assert.equal(await reportLink.evaluate(link => document.activeElement === link), true, "Reordering two reports sharing one source keeps the right player focused");
+    delete bundle.reports.b;
+    await page.clock.fastForward(60001);
+    await reportLink.waitFor({state: "detached"});
+    assert.equal(await page.locator("#injury-search").evaluate(node => document.activeElement === node), true, "Removed reports return focus to the search field");
   } finally { await context.close(); }
 });
 

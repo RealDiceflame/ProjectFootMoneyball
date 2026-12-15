@@ -1,5 +1,5 @@
 import {calculateDraft,draftKey} from './draft-calculator.mjs?v=20261121-draft1';
-import {buildSimulationBoard,validateSimulationForecasts} from './simulation-rankings.mjs?v=20261121-sim1';
+import {buildSimulationBoard,validateSimulationForecasts} from './simulation-rankings.mjs?v=20261215-fixtures1';
 import {applyPersonalAdp} from './adp-import.mjs?v=20261105-no-mfl1';
 import {DRAFT_ALIASES_KEY,validDraftAliases,migrateDraftedKeys,toggleDraftedKey,columnarDraftRows} from './draft-identity.mjs?v=20260927-refresh1';
 import {fetchSnapshot,startAutoRefresh} from './auto-refresh.mjs?v=20260927-refresh1';

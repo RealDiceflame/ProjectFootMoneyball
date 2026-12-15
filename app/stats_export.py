@@ -5,6 +5,7 @@ the database; collection envelopes and unarchived schedules remain explicit
 file inputs until those datasets have their own database storage.
 """
 from copy import deepcopy
+from dataclasses import replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -151,6 +152,7 @@ def export_and_compare(conn, reference_root, output_dir, report_path):
     root, output, report = _destinations(reference_root, output_dir, report_path)
     reference = _reference_files(root)
     saved = load_saved_stats(root)
+    by_path = {snapshot.source_path: snapshot for snapshot in saved}
     for snapshot in saved:
         path = snapshot.source_path.removeprefix("docs/data/")
         if sha256(reference[path]).hexdigest() != snapshot.file_hash:
@@ -160,23 +162,41 @@ def export_and_compare(conn, reference_root, output_dir, report_path):
         require_current_migrations(conn)
         verification = verify_database(conn, saved)
         heads = _bulk_rows(conn, """SELECT h.dataset, h.object_key, h.latest_source_at,
-                s.content_sha256, s.source_updated_at, s.payload, s.source_path
+                s.content_sha256, s.source_updated_at, s.payload, s.source_path,
+                ARRAY(SELECT o.file_sha256 FROM ob_stats.snapshot_observations o
+                      WHERE o.snapshot_id = h.snapshot_id AND o.source_updated_at = h.latest_source_at)
             FROM ob_stats.snapshot_heads h JOIN ob_stats.source_snapshots s USING (snapshot_id)
             ORDER BY h.dataset, h.object_key LIMIT %s""", (len(saved) + 1,))
-        snapshots, vintages = [], []
-        for dataset, key, latest_at, content_hash, stored_at, payload, path in heads:
+        snapshots, vintages, observation_inputs = [], [], []
+        for dataset, key, latest_at, content_hash, stored_at, payload, path, observed_hashes in heads:
             snapshot = prepare_snapshot(payload, path)
             expected_path = ("docs/data/player_history.json" if dataset == "player_history"
                              else f"docs/data/game_stats/{payload['season']}/{key}.json")
             if (snapshot.dataset, snapshot.object_key, snapshot.content_hash, snapshot.source_updated_at, path) != (
                     dataset, key, content_hash, stored_at, expected_path):
                 raise ValueError("Database source identity, path or payload is inconsistent")
-            snapshots.append(snapshot)
             if latest_at != stored_at:
                 vintages.append({"path": path.removeprefix("docs/data/"),
                                  "stored_source_at": stored_at.isoformat(),
                                  "current_observation_at": latest_at.isoformat()})
+                # The same statistical content can recur after a correction.
+                # The DB retains the original payload and every observation's
+                # exact file hash. Only borrow the later collection envelope
+                # when the current observation authenticates these exact bytes.
+                current = by_path[path]
+                if current.file_hash in observed_hashes:
+                    allowed = ("updated_at", "sources", "player_credit_changes") if dataset == "game" else ("generated_at",)
+                    metadata = {field: current.payload[field] for field in allowed if field in current.payload}
+                    snapshot = replace(snapshot, payload={**payload, **metadata}, source_updated_at=latest_at,
+                                       file_hash=current.file_hash)
+                    observation_inputs.append({
+                        "path": path.removeprefix("docs/data/"), "sha256": current.file_hash,
+                        "origin": "reference_file", "fields_used": list(metadata),
+                        "purpose": "Collection metadata matched to the database's current observation by exact file hash",
+                    })
+            snapshots.append(snapshot)
     artifacts, companions = build_artifacts(snapshots, reference)
+    companions.extend(observation_inputs)
     compared, mismatches = [], []
     for path in sorted(artifacts.keys() | reference.keys()):
         raw = _encoded(artifacts[path]) if path in artifacts else None
@@ -207,7 +227,7 @@ def export_and_compare(conn, reference_root, output_dir, report_path):
               "excluded_artifacts": EXCLUSIONS,
               "limitations": ["This is not a database-only rebuild: listed file companions supply collection metadata and unarchived schedules.",
                               "JSON values and ordered rows are compared completely; formatting differences are reported separately.",
-                              "Stored source metadata is preserved; a missing newer observation payload is never fabricated.",
+                              "For reused content, current collection fields can come from an exact, hash-verified observation file. Original database payloads remain unchanged.",
                               "No website switch or publication is performed."],
               "output_created": False}
     if result["verified"]:

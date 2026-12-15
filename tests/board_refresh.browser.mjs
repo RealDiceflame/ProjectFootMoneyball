@@ -101,6 +101,39 @@ function changeRankedValue(data, player, column, value) {
 const selectedRow = page => page.locator("#table-body tr").first();
 const sourceRecovered = page => page.waitForFunction(() => !document.querySelector("#source-status").textContent.includes("unavailable"));
 
+for (const model of ['original', 'simulation']) test(`${model} weekly rankings advance at final kickoff without a new publication`, async () => {
+  const saved = JSON.parse(await readFile(resolve(root, 'data/simulation_forecasts.json'), 'utf8'));
+  const board = await open(`rankings.html?horizon=weekly&model=${model}&defenses=Include`, values => {
+    const fixtures = [3, 4, 5].map((week, i) => ({game_id: `2026_0${week}_BUF_KC`, week, home: 'KC', away: 'BUF',
+      kickoff: new Date(now + 30000 + i * 60000).toISOString(), status: 'scheduled', completed: false}));
+    values.ranking_inputs.games = fixtures;
+    values.simulation_forecasts = {...saved, generated_at: new Date(now).toISOString(), evidence_generated_at: new Date(now).toISOString(),
+      games: fixtures.map(game => ({...game, players: [], defenses: {KC: game.week, BUF: 2}}))};
+  });
+  const {page, context, requests, errors} = board;
+  try {
+    const selector = page.locator('#ranking-week'), summary = page.locator('#board-summary');
+    assert.equal(await selector.inputValue(), '3');
+    assert.match(await summary.textContent(), /Week 3/);
+    await page.locator('#search').fill('KC D/ST');
+    await board.tick(false);
+    assert.equal(await selector.inputValue(), '4');
+    assert.match(await summary.textContent(), /Week 4/);
+    assert.equal(await page.locator('#table-body tr').count(), 1);
+    assert.notEqual(await page.locator('#table-body td.rank').textContent(), '—');
+    await selector.selectOption('5');
+    await board.tick(false);
+    assert.equal(await selector.inputValue(), '5');
+    assert.match(await summary.textContent(), /Week 5/);
+    await board.tick(false);
+    assert.ok(await selector.isDisabled());
+    assert.equal(await selector.inputValue(), '');
+    assert.equal(await page.locator('#table-body td.rank').textContent(), '—');
+    assert.equal(requests.rankings, 1, 'clock checks should work with unchanged saved snapshots');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test("two-way player profiles show receiving history and distinguish missing history from missing age", async () => {
   const hunter = {player: "Travis Hunter", player_id: "00-0040718", pos: "WR", team: "JAX",
     overall_rank: 1, position_rank: "WR1", projected_points: 120.9, adp: 160.1,

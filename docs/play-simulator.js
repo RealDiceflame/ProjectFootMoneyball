@@ -1,15 +1,27 @@
 import {fetchSnapshot, startAutoRefresh} from './auto-refresh.mjs?v=20260927-refresh1';
 import {validateSimulationInputs} from './matchup-simulation.mjs?v=20261121-sim1';
-import {validateRankingInputs} from './ranking-model.mjs?v=20261120-defenders2';
+import {validateRankingInputs, upcomingGames} from './ranking-model.mjs?v=20261215-fixtures1';
 const $ = id => document.getElementById(id), n = value => Number.isFinite(value) ? value.toFixed(1) : '—';
 let inputs, rankings, worker, busy = false, ready = false, selectedGame, signature;
 function element(tag, text, className) {const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node;}
-function busyState(value) {busy = value; $('sim-run').disabled = value || !ready; $('sim-cancel').hidden = !value; $('sim-form').setAttribute('aria-busy', String(value));}
+function busyState(value) {busy = value; $('sim-run').disabled = value || !ready || !$('sim-game').value; $('sim-cancel').hidden = !value; $('sim-form').setAttribute('aria-busy', String(value));}
+function updateGameChoices(force = false) {
+  if (!inputs) return;
+  const select = $('sim-game'), selected = select.value, future = upcomingGames(inputs, Date.now());
+  if (!force && select.options.length === future.length && future.every((game, i) => select.options[i].value === game.game_id)) return;
+  select.replaceChildren(...future.map(game => new Option(`Week ${game.week} · ${game.away} at ${game.home}`, game.game_id)));
+  if (future.some(game => game.game_id === selected)) select.value = selected;
+  if (!future.length) {
+    $('sim-roster').replaceChildren();
+    $('sim-status').textContent = 'There are no unstarted regular-season games left to simulate.';
+  } else if (force || select.value !== selected) roster();
+  busyState(busy);
+}
 function initializeWorker() {
   worker?.terminate(); ready = false; busyState(false);
   worker = new Worker(new URL('./matchup-worker.mjs?v=20261121-sim1', import.meta.url), {type: 'module'});
   worker.onmessage = ({data}) => {
-    if (data.type === 'ready') {ready = true; busyState(false); $('sim-status').textContent = `Evidence updated ${new Date(inputs.generated_at).toLocaleString()} · ${inputs.coverage.used_games} validated games · ${inputs.coverage.charted_plays.toLocaleString()} charted plays. Ready to simulate.`;}
+    if (data.type === 'ready') {ready = true; busyState(false); if ($('sim-game').value) $('sim-status').textContent = `Evidence updated ${new Date(inputs.generated_at).toLocaleString()} · ${inputs.coverage.used_games} validated games · ${inputs.coverage.charted_plays.toLocaleString()} charted plays. Ready to simulate.`;}
     if (data.type === 'result') {busyState(false); render(data.result, selectedGame); $('sim-status').textContent = `Finished ${data.result.iterations.toLocaleString()} simulated games. Results use the settings saved when you pressed Simulate.`;}
     if (data.type === 'error') {busyState(false); $('sim-status').textContent = data.message;}
   };
@@ -61,8 +73,8 @@ function render(result, game) {
 $('sim-game').addEventListener('change', roster);
 $('sim-form').addEventListener('submit', event => {
   event.preventDefault(); if (!ready || busy) return;
-  const game = inputs.games.find(game => game.game_id === $('sim-game').value);
-  if (!game || Date.parse(game.kickoff) <= Date.now()) {$('sim-status').textContent = 'This game has started. Select an unstarted game.'; return;}
+  const game = upcomingGames(inputs, Date.now()).find(game => game.game_id === $('sim-game').value);
+  if (!game) {updateGameChoices(); if ($('sim-game').value) $('sim-status').textContent = 'This game is no longer available. Check the selected matchup before running.'; return;}
   const environment = {}, value = id => $(id).value;
   if (value('sim-roof')) environment.roof = value('sim-roof');
   if (value('sim-wind') !== '') environment.wind = Number(value('sim-wind'));
@@ -80,8 +92,5 @@ startAutoRefresh(async signal => {
   const nextSignature = `${next.generated_at}|${nextRankings.generated_at}`;
   if (nextSignature === signature) return;
   inputs = next; rankings = nextRankings; signature = nextSignature;
-  const selected = $('sim-game').value, future = inputs.games.filter(game => Date.parse(game.kickoff) > Date.now());
-  $('sim-game').replaceChildren(...future.map(game => new Option(`Week ${game.week} · ${game.away} at ${game.home}`, game.game_id)));
-  if (future.some(game => game.game_id === selected)) $('sim-game').value = selected;
-  roster(); initializeWorker();
-}, {canRefresh: () => !busy, timeoutMs: 45000, onError: () => {$('sim-status').textContent = 'Evidence refresh failed. The last loaded inputs are retained; automatic checks will retry.';}});
+  updateGameChoices(true); initializeWorker();
+}, {canRefresh: () => !busy, onCheck: () => updateGameChoices(), timeoutMs: 45000, onError: () => {$('sim-status').textContent = 'Evidence refresh failed. The last loaded inputs are retained; automatic checks will retry.';}});

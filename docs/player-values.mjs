@@ -2,6 +2,7 @@ import {ageOnSeptemberFirst, ageChangeFactor} from './projection-model.mjs?v=202
 import {historyRows} from './player-history.mjs?v=20261118-history1';
 import {classifyInjury} from './injury-status.mjs';
 import {scoreFantasyStats} from './fantasy-scoring.mjs?v=20261030-scoring1';
+import {upcomingGames} from './forecast-fixtures.mjs?v=20261215-fixtures1';
 
 // Versioned, deliberately transparent research model. Never fit a past value
 // snapshot with today's injuries, rankings, or knowledge of later results.
@@ -88,14 +89,6 @@ function priorForPlayer(player, context, season, settings, birth) {
   return {ppg: weight ? total / weight : null, seasons: [...new Set(seasons)].sort(), legacy};
 }
 
-function usableGame(game, season, now) {
-  const key = String(game?.game_id || '');
-  const explicitSeason = game.season == null ? Number(key.split('_')[0]) : Number(game.season);
-  return explicitSeason === season && (!game.season_type || game.season_type === 'REG')
-    && Number(game.week) >= 1 && Number(game.week) <= 18 && Number.isFinite(Date.parse(game.kickoff))
-    && Date.parse(game.kickoff) > now && !['cancelled', 'canceled', 'postponed'].includes(String(game.status).toLowerCase());
-}
-
 export function buildValueBoard({rankings = {}, history = {}, news = {}, inputs} = {}, settings = {}, {now = Date.now()} = {}) {
   if (!inputs || inputs.schema_version !== 1 || inputs.season_type !== 'REG'
     || !Number.isInteger(inputs.season) || !Array.isArray(inputs.columns) || !Array.isArray(inputs.rows)
@@ -131,6 +124,7 @@ export function buildValueBoard({rankings = {}, history = {}, news = {}, inputs}
     const list = observations.get(row.player_id) || []; list.push(row); observations.set(row.player_id, list);
   }
   const newsTime = Date.parse(news.generated_at);
+  const future = upcomingGames(inputs, now);
   const currentRoster = news.season === season && Number.isFinite(newsTime) && newsTime <= now + 300000 && now - newsTime <= 7 * 86400000;
   const rows = [];
   for (const player of universe.values()) {
@@ -144,7 +138,7 @@ export function buildValueBoard({rankings = {}, history = {}, news = {}, inputs}
     const n = weekly.length, current = mean(weekly.map(row => row.points));
     const rate = prior.ppg === null ? current : current === null ? prior.ppg : prior.ppg + n / (n + 8) * (current - prior.ppg);
     const scheduleKnown = Boolean(team && inputs.games.some(game => game.home === team || game.away === team));
-    const upcoming = inputs.games.filter(game => usableGame(game, season, now) && (game.home === team || game.away === team));
+    const upcoming = future.filter(game => game.home === team || game.away === team);
     const injury = classifyInjury(report, news, now);
     const status = String(injury.currentInjury?.report_status || injury.currentInjury?.status || '');
     // Only a current Out designation can rule out a specific forthcoming fixture.

@@ -1,5 +1,5 @@
-import {buildValueBoard, normalizeValueSettings, valueFormatKey} from './player-values.mjs?v=20261121-values2';
-import {buildSimulationBoard, validateSimulationForecasts} from './simulation-rankings.mjs?v=20261121-sim1';
+import {buildValueBoard, normalizeValueSettings, valueFormatKey} from './player-values.mjs?v=20261215-fixtures1';
+import {buildSimulationBoard, validateSimulationForecasts} from './simulation-rankings.mjs?v=20261215-fixtures1';
 export const SIMULATION_VALUE_VERSION = 'simulation-value-v1';
 const finite = Number.isFinite, round = value => finite(value) ? Math.round(value*100)/100 : null;
 const positions = ['QB','RB','WR','TE'];

@@ -105,6 +105,10 @@ test('byes, started, postseason, canceled and wrong-season games are not remaini
   const games = [past, future, {...future, game_id: '2027_04_KC_BUF', season: 2027},
     {...future, game_id: '2026_19_KC_BUF', week: 19, season_type: 'POST'},
     {...future, game_id: '2026_05_KC_BUF', week: 5, status: 'postponed'},
+    {...future, game_id: '2026_06_KC_BUF', week: 6, completed: true},
+    {...future, game_id: '2026_07_KC_BUF', week: 7, status: 'Final'},
+    {...future, game_id: '2026_08_KC_BUF', week: 8, status: 'in_progress'},
+    {...future, game_id: '2026_09_KC_BUF', week: 9, status: ' Cancelled '},
     game(6, '2026-10-18T17:00:00Z', 'NYJ', 'DAL')];
   assert.equal(build(fixture({games})).rows[0].remaining_games, 1);
   const unready = fixture(); unready.inputs.games[0] = {...past, analysis_ready: false};

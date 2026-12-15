@@ -96,6 +96,7 @@ test("saved timestamp refreshes preserve unchanged news links and recover outage
   const first = bundle(), next = {...first, generated_at: "2026-10-27T16:30:00Z"};
   const view = page([first, next, new Error("offline"), next]); await settle();
   const list = view.nodes.get("league-news-list"), content = list.children;
+  assert.equal(content.length, 1, "A saved headline is present before testing its preservation");
   list.scrollTop = 90;
   await view.refresh();
   assert.equal(list.children, content);
@@ -110,6 +111,7 @@ test("changed source publication metadata updates cards even when title and save
   next.league_news.items[0].published_at = "2026-10-27T15:30:00Z";
   const view = page([first, next]); await settle();
   const list = view.nodes.get("league-news-list"), old = list.children;
+  assert.equal(old.length, 1);
   await view.refresh();
   assert.notEqual(list.children, old);
   const titleWrapper = list.children[0].children[0].children[0];

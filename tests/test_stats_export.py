@@ -55,6 +55,10 @@ def reference(tmp_path, snapshots):
 
 
 class ExportConnection(ArchiveConnection):
+    def __init__(self, snapshots):
+        super().__init__(snapshots)
+        self.observation_hashes = {}
+
     def execute(self, query, params=()):
         if "SELECT version, checksum FROM ob_stats.schema_migrations" in query:
             return Result([(path.name, sha256(path.read_text(encoding="utf-8").encode()).hexdigest())
@@ -62,13 +66,75 @@ class ExportConnection(ArchiveConnection):
         if "s.source_path" in query:
             self.commands.append((" ".join(query.split()), params))
             sources = {(item.dataset, item.object_key): item.source_path for item in self.snapshots}
-            return Result([(row[0], row[1], row[3], row[4], row[5], row[6], sources[row[0], row[1]])
+            return Result([(row[0], row[1], row[3], row[4], row[5], row[6], sources[row[0], row[1]],
+                            self.observation_hashes.get((row[0], row[1], row[3]), []))
                            for row in self.heads[:params[0]]])
         return super().execute(query, params)
 
 
 def run_export(conn, root):
     return stats_export.export_and_compare(conn, root, root.parent / "export", root.parent / "comparison.json")
+
+
+def later_observation(root, original):
+    """Same statistical facts, newer source metadata and derived clocks."""
+    later = (original.source_updated_at + timedelta(days=1)).isoformat()
+    path = root / original.source_path
+    data = json.loads(path.read_bytes())
+    if original.dataset == "player_history":
+        data["generated_at"] = later
+    else:
+        data["updated_at"] = later
+        data["sources"]["players"]["retrieved_at"] = later
+        data["player_credit_changes"] = {"removed": [], "added": []}
+        index = json.loads((path.parent / "index.json").read_bytes())
+        index["games"][original.object_key]["updated_at"] = later
+        write_json(path.parent / "index.json", index)
+        summary = json.loads((path.parent / "summary.json").read_bytes())
+        game = next(game for game in summary["games"] if game["game_id"] == original.object_key)
+        game["stats_updated_at"] = later
+        write_json(path.parent / "summary.json", summary)
+    write_json(path, data)
+    return sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("index", [0, 1])
+@pytest.mark.parametrize("evidence", ["verified", "wrong_hash", "wrong_time", "extra_field"])
+def test_repeated_facts_require_exact_current_observation_and_only_use_metadata(reference, snapshots, index, evidence):
+    original = snapshots[index]
+    conn = ExportConnection(snapshots)
+    later = original.source_updated_at + timedelta(days=1)
+    digest = later_observation(reference, original)
+    if evidence == "extra_field":
+        if original.dataset == "player_history":
+            # Only generated_at is outside the historical content hash.
+            path = reference / original.source_path
+            write_json(path, {**json.loads(path.read_bytes()), "unverified": "extra"})
+            conn.heads[index][3] = later
+            with pytest.raises(ValueError, match="Current head differs"):
+                run_export(conn, reference)
+            return
+        path = reference / original.source_path
+        write_json(path, {**json.loads(path.read_bytes()), "unverified": "extra"})
+        digest = sha256(path.read_bytes()).hexdigest()
+    conn.heads[index][3] = later
+    when = original.source_updated_at if evidence == "wrong_time" else later
+    conn.observation_hashes[original.dataset, original.object_key, when] = [
+        "0" * 64, "1" * 64 if evidence == "wrong_hash" else digest]
+    result = run_export(conn, reference)
+    assert result["verified"] is (evidence == "verified")
+    assert result["output_created"] is result["verified"]
+    assert result["database_verification"]["stored_payload_metadata_matches"] is False
+    assert len(result["metadata_vintage_gaps"]) == 1
+    if result["verified"]:
+        assert result["artifacts_matched"] == 9 and not result["mismatches"]
+        matched = next(item for item in result["companion_inputs"] if item["sha256"] == digest)
+        assert set(matched["fields_used"]) <= {"generated_at", "updated_at", "sources", "player_credit_changes"}
+        assert json.loads((reference.parent / "export" / matched["path"]).read_bytes()) == json.loads(
+            (reference / original.source_path).read_bytes())
+        assert conn.heads[index][6] == original.payload
+    else:
+        assert result["mismatches"] and not (reference.parent / "export").exists()
 
 
 def test_complete_shadow_export_preserves_metadata_identities_and_all_artifacts(reference, snapshots):
@@ -257,3 +323,16 @@ def test_postgres_restricted_shadow_export_preserves_full_json(reference, postgr
     assert result["verified"] and result["artifacts_matched"] == 9
     assert postgres.execute("SHOW transaction_read_only").fetchone() == ("off",)
     assert postgres.execute("SELECT count(*) FROM pg_cursors WHERE name LIKE 'ob_stats_verify_%'").fetchone() == (0,)
+
+
+def test_postgres_reused_snapshots_export_current_verified_collection_metadata(reference, postgres):
+    original = load_saved_stats(reference)
+    import_snapshots(postgres, original)
+    later_observation(reference, original[0])
+    later_observation(reference, original[1])
+    assert import_snapshots(postgres, load_saved_stats(reference))["inserted"] == 0
+    postgres.execute("SET LOCAL ROLE ob_stats_ingest")
+    result = run_export(postgres, reference)
+    assert result["verified"] and result["artifacts_matched"] == 9
+    assert len(result["metadata_vintage_gaps"]) == 2
+    assert result["database_verification"]["stored_payload_metadata_matches"] is False

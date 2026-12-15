@@ -49,5 +49,11 @@ test('simulation rankings switch all horizons and scoring without losing draft m
   for(const horizon of ['draft','ros','weekly']) {await page.selectOption('#ranking-horizon',horizon);assert.match(await page.locator('#board-summary').textContent(),/1 drafted/);}
   await page.selectOption('#ppr','Full PPR');assert.match(await page.locator('#ranking-model-note').textContent(),/shared game simulation/);
   await page.locator('[data-intel-key]').first().click();assert.match(await page.locator('#intel-body').textContent(),/Experimental|simulation/);
+  const profile = page.locator('.projection-summary-panel');
+  assert.match(await profile.innerText(), /OB Play Simulation/i);
+  assert.match(await profile.innerText(), /Weekly points/i);
+  assert.doesNotMatch(await profile.innerText(), /Age Curve v1|Season points|Projection range/i);
+  assert.equal(await page.locator('#intel-body .history-bar.projection').count(), 0);
+  assert.doesNotMatch(await page.locator('#intel-body').innerText(), /null recorded appearances/);
   assert.deepEqual(errors,[]);assert.ok(label);await context.close();
 });

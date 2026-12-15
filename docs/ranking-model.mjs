@@ -1,4 +1,6 @@
-import {buildValueBoard, scoreValueStats} from './player-values.mjs?v=20261118-history1';
+import {buildValueBoard, scoreValueStats} from './player-values.mjs?v=20261215-fixtures1';
+import {upcomingGames} from './forecast-fixtures.mjs?v=20261215-fixtures1';
+export {upcomingGames};
 import {recalculateMarketMetrics} from './adp-import.mjs?v=20261105-no-mfl1';
 import {validatePersonnel, defenderContext, personnelDefenseProjection, combineDefenseForecasts} from './defender-model.mjs?v=20261120-defenders2';
 
@@ -94,12 +96,6 @@ export function defenseProjection(context, team, opponent = null) {
   return points;
 }
 
-export function upcomingGames(inputs, now) {
-  return inputs.games.filter(game => game.week >= 1 && game.week <= 18 && Date.parse(game.kickoff) > now
-    && !game.completed && !['cancelled', 'canceled', 'postponed', 'final', 'completed'].includes(game.status))
-    .sort((a, b) => a.week - b.week || Date.parse(a.kickoff) - Date.parse(b.kickoff));
-}
-
 export function buildRankingBoard({rankings, history, news, inputs}, settings = {}, {now = Date.now(), horizon = 'draft', week = null, draftRows = null} = {}) {
   if (!validateRankingInputs(inputs)) throw new Error('Ranking evidence is unavailable or incomplete.');
   if (!['draft', 'weekly', 'ros'].includes(horizon)) throw new Error('Unknown ranking horizon.');
@@ -123,7 +119,7 @@ export function buildRankingBoard({rankings, history, news, inputs}, settings = 
     const selected = horizon === 'weekly' ? forecasts.filter(game => game.week === selectedWeek) : forecasts;
     const points = horizon === 'draft' ? (rate === null ? null : Math.max(0, rate) * expectedGames)
       : player.remaining_games === null || rate === null ? null : selected.reduce((sum, game) => sum + game.points, 0);
-    const eligible = horizon !== 'weekly' || selected.length > 0;
+    const eligible = horizon === 'draft' || selected.some(game => !game.out);
     const notes = [...player.notes];
     if (horizon === 'weekly' && !selected.length) notes.push('No unstarted game in this week (bye, already started, or schedule unavailable).');
     return {...saved, ...player, listed_team: saved.listed_team || saved.team || player.team, current_team: player.team,
@@ -152,7 +148,7 @@ export function buildRankingBoard({rankings, history, news, inputs}, settings = 
     rows.push({player_id: `DST:${team}`, player: `${team} D/ST`, pos: 'DST', team, current_team: team, listed_team: team,
       projected_points: round(points), projected_ppg: round(neutral), appearances: profile.games,
       projection_expected_games: horizon === 'draft' ? 17 : selected.length,
-      projection_source: 'schedule_defense', eligible: horizon !== 'weekly' || selected.length > 0,
+      projection_source: 'schedule_defense', eligible: horizon === 'draft' || selected.length > 0,
       forecast_games: forecasts, defense_breakdown: breakdown, opponent: horizon === 'weekly' ? selected[0]?.opponent || '—' : 'Schedule',
       matchup_pct: null, adp: null, is_defense_forecast: true, draft_tag: 'OB D/ST', scoring_coverage: 'complete',
       notes: [inputs.defense.scoring, ...breakdown.notes]});

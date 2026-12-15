@@ -16,7 +16,11 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();if(server)await new Promise(done=>server.close(done));});
 async function open(path){const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());await page.goto(`${base}/${path}`);return{context,page,errors};}
-async function ready(page){await page.waitForFunction(()=>document.querySelector('#trade-status').textContent.includes('Projections '));}
+async function ready(page){
+ // WebKit may finish the link click before replacing the values page.
+ await page.waitForURL(url=>url.pathname.endsWith('/trade.html'));
+ await page.locator('#trade-status').filter({hasText:/Shared matchup simulation · Projections /}).waitFor();
+}
 async function layout(page,width){await page.setViewportSize({width,height:1000});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}px`);}
 
 import {buildSimulationValues} from '../docs/simulation-values.mjs';
@@ -27,6 +31,10 @@ async function add(page,group,id){await page.locator(`#trade-${group}-picker`).s
 test('value-chart links carry player and scoring into a saved trade without altering draft state',async()=>{
  const{page,context,errors}=await open(`values.html?model=simulation&player=${rated[0].player_id}&horizon=dynasty&ppr=Full+PPR&quarterbacks=2QB&tePremium=%2B0.5`);try{
   await page.locator('#values-rows tr').first().waitFor();assert.equal(await page.locator('[data-horizon="dynasty"]').getAttribute('aria-pressed'),'true');
+  // The board renders before the daily history. Let the history finish so
+  // WebKit does not report interrupted requests when navigating away.
+  await page.locator('#values-history-note').filter({hasNotText:'Checking saved daily captures'}).waitFor();
+  assert.doesNotMatch(await page.locator('#values-history-note').innerText(),/unavailable/);
   await page.evaluate(()=>{localStorage.setItem('project-foot-moneyball:drafted:v1','["test|BUF"]');localStorage.setItem('project-foot-moneyball:settings:v1','{"teams":10}');});
   await page.locator('#values-trade-link').click();await ready(page);assert.equal(await page.locator('#trade-horizon').inputValue(),'dynasty');assert.equal(await page.locator('#trade-ppr').inputValue(),'Full PPR');assert.equal(await page.locator('#trade-receive-list li').count(),1);
   await add(page,'give',rated[1].player_id);assert.match(await page.locator('#trade-verdict').textContent(),/projected points above replacement/);

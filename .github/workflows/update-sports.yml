@@ -1,0 +1,52 @@
+name: Update NBA, MLB, NHL and CFL
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/sport_schedules.py", "app/sport_leaders.py", "app/nba_nhl_leaders.py", "app/mlb_cfl_leaders.py", "app/cfl_schedule.py", "update_sports.py", ".github/workflows/update-sports.yml"]
+  schedule:
+    - cron: "17 */2 * * *"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-sports
+  cancel-in-progress: false
+
+jobs:
+  schedules:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install requests beautifulsoup4
+      - name: Collect and validate each league independently
+        id: refresh
+        continue-on-error: true
+        run: python update_sports.py
+      - name: Publish validated leagues and retain previous data on errors
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add docs/data/sports/*.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh league schedules and results"
+            python scripts/push_snapshot.py
+            python scripts/request_pages_build.py
+          fi
+      - name: Report failed leagues
+        if: always() && steps.refresh.outcome == 'failure'
+        run: |
+          echo "One or more schedules or player leaderboards could not refresh. See the collection step for details."
+          exit 1

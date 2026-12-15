@@ -53,10 +53,36 @@ window, and a sufficiently recent successful snapshot. Carried-forward reports,
 older weeks and unavailable context are history or unknown current health.
 An absent report never proves that a player is healthy.
 
+The schedule changes report weeks at Tuesday midnight Eastern. In each of
+the three weeks before December 15, 2026, the first updated feed arrived at
+the Wednesday 6 a.m. refresh. During the first 36 hours, ending sooner on
+the first game day, a successful injury download still showing only the
+immediately preceding week may proceed to the independent statistics sync.
+The public manifest still reports the source as behind, keeps its previous
+success date and records the deadline in `pending_injury_reports_until`.
+Older or unavailable reports, any other degraded source, and a missed
+deadline continue to fail the collector.
+
 Only current Out, Doubtful or injured-reserve designations can create injury
 risk. Questionable, Probable and practice participation alone cannot. Other
 non-injury news can still identify risk. Existing reports remain visible with
 their season/week and historical label.
+
+## Monitoring the published site
+
+Every 15 minutes, `Monitor published website` checks the public pages, their
+styles, imported JavaScript modules and simulation workers. It checks all
+four sports schedules for the expected league, teams, regular-season coverage
+and valid game results. Each schedule must have been refreshed within eight
+hours, including in the offseason. The refresh time records a successful
+collection even when the scores have stayed the same.
+
+Rankings, simulation forecasts and simulated player value history share a
+publication job and a 36-hour freshness limit. The monitor checks the input
+timestamp recorded in the simulation forecast so it can skip downloading
+the 11 MB input file on every run. A complete draft forecast can remain
+available when there are no upcoming games. The monitor reads public files
+and makes no requests to sports providers.
 
 ## Checks before publishing
 

@@ -1,5 +1,5 @@
 const ns = "http://www.w3.org/2000/svg";
-const colors = {QB: "#8cc6ff", RB: "#d7ff54", WR: "#ffbc80", TE: "#d6b3ff"};
+const colors = {QB: "var(--blue)", RB: "var(--accent)", WR: "var(--orange)", TE: "var(--purple)"};
 const node = (name, attributes = {}, text) => {
   const result = document.createElementNS(ns, name);
   for (const [key, value] of Object.entries(attributes)) result.setAttribute(key, value);
@@ -41,7 +41,7 @@ export function renderRoundChart(target, cells, selected = "all") {
   const svg = node("svg", {viewBox: `0 0 ${width} ${height}`, class: "round-points-chart", role: "img", "aria-label": "Season scoring by draft round and position. Exact averages and standard deviations are in the draft capital table below."});
   for (let i = 0; i <= 4; i++) {
     const score = max * i / 4;
-    svg.append(node("line", {x1: 64, x2: 934, y1: y(score), y2: y(score), stroke: "#365145"}), node("text", {x: 52, y: y(score) + 5, "text-anchor": "end"}, Math.round(score)));
+    svg.append(node("line", {x1: 64, x2: 934, y1: y(score), y2: y(score), stroke: "var(--line)"}), node("text", {x: 52, y: y(score) + 5, "text-anchor": "end"}, Math.round(score)));
   }
   for (let round = 1; round <= 15; round++) svg.append(node("text", {x: x(round), y: 337, "text-anchor": "middle"}, round));
   svg.append(node("text", {x: 64, y: 22}, "Season fantasy points"), node("text", {x: 500, y: 363, "text-anchor": "middle"}, "Draft round"));

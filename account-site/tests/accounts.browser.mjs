@@ -36,7 +36,7 @@ async function open(options = {}) {
     const request = route.request(), url = new URL(request.url());
     if (url.origin === origin || url.origin === 'https://preview.pages.dev') {
       const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      if (!['index.html', 'styles.css', 'app.js'].includes(name)) { await route.fulfill({status: 404, body: ''}); return; }
+      if (!['index.html', 'styles.css', 'app.js', 'theme.css', 'theme.js'].includes(name)) { await route.fulfill({status: 404, body: ''}); return; }
       const body = name === 'app.js' && !options.disabled ? enabledBundle : await readFile(resolve(root, 'dist', name));
       await route.fulfill({headers: {...headers, 'Content-Type': {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}[extname(name)]}, body}); return;
     }
@@ -79,6 +79,8 @@ test('disabled production build makes no authentication or CAPTCHA requests', as
   const t = await open({disabled: true, path: '/?code=sensitive&next=https://evil.invalid/#access_token=secret'});
   assert.equal(await t.page.locator('#unavailable').isVisible(), true);
   assert.equal(await t.page.locator('#auth-panel').isVisible(), false);
+  await t.page.getByLabel('Page background').selectOption('dark');
+  assert.equal(await t.page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(t.page.url(), origin + '/'); assert.equal(t.requests.length, 0);
   assert.equal(await t.page.evaluate(() => window.__captchaLoadedAt), undefined); await t.close();
 });
@@ -148,6 +150,8 @@ test('resend has a cooldown and requires a fresh bot check', async () => {
 });
 test('query and fragment tokens cannot sign the visitor in or redirect them', async () => {
   const t = await open({path: '/?code=foreign&next=https://evil.invalid/#access_token=foreign&refresh_token=foreign'}); await ready(t.page);
+  await t.page.getByLabel('Page background').selectOption('dark');
+  assert.equal(await t.page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(t.page.url(), origin + '/'); assert.equal(t.requests.length, 0);
   assert.equal(await t.page.evaluate(() => window.__captchaLoadedAt), origin + '/');
   assert.equal(await t.page.locator('#signed-in').isVisible(), false); await t.close();

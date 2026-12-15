@@ -1,5 +1,5 @@
 import {fixture, playable, probability, sanitizeState, validatePlan, suggestPlan, survivalPath, simulatePlans} from "./survivor-model.mjs?v=1";
-import {initMatchup} from "./matchup.js?v=20261027-tools1";
+import {initMatchup} from "./matchup.js?v=20261215-navy1";
 import {startAutoRefresh, fetchSnapshot, snapshotSignature} from "./auto-refresh.mjs?v=20260927-refresh1";
 import {canRefreshLabs, preserveLabView, validateTeamSnapshot, snapshotAgeNote} from "./lab-refresh.mjs?v=20261027-tools1";
 
@@ -162,15 +162,15 @@ function chart(result) {
     if (text) node.textContent = text;
     return node;
   };
-  const svg = svgEl("svg", {viewBox: "0 0 760 240", class: "simulation-chart", role: "img", "aria-label": "Simulated cumulative survival by week: lime is your plan, blue is the fresh suggested path. Exact results appear in the table below."});
+  const svg = svgEl("svg", {viewBox: "0 0 760 240", class: "simulation-chart", role: "img", "aria-label": "Simulated cumulative survival by week: the solid line is your plan, the dashed line is the suggested path. Exact results appear in the table below."});
   const weeks = state.end - state.start + 1;
   for (const p of [0, .25, .5, .75, 1]) {
-    svg.append(svgEl("line", {x1: 60, x2: 735, y1: 205 - 180 * p, y2: 205 - 180 * p, stroke: "#365145"}), svgEl("text", {x: 5, y: 210 - 180 * p}, `${p * 100}%`));
+    svg.append(svgEl("line", {x1: 60, x2: 735, y1: 205 - 180 * p, y2: 205 - 180 * p, stroke: "var(--line)"}), svgEl("text", {x: 5, y: 210 - 180 * p}, `${p * 100}%`));
   }
   result.plans.forEach((plan, index) => {
     const values = [1, ...plan.byWeek];
     const points = values.map((p, i) => `${60 + 675 * i / weeks},${205 - 180 * p}`).join(" ");
-    svg.append(svgEl("polyline", {points, fill: "none", stroke: index ? "#8cc6ff" : "#d7ff54", "stroke-width": 3, ...(index ? {"stroke-dasharray": "6 5"} : {})}));
+    svg.append(svgEl("polyline", {points, fill: "none", stroke: index ? "var(--blue)" : "var(--accent)", "stroke-width": 3, ...(index ? {"stroke-dasharray": "6 5"} : {})}));
   });
   svg.append(svgEl("text", {x: 60, y: 230}, `Before week ${state.start}`), svgEl("text", {x: 610, y: 230}, `After week ${state.end}`));
   const shell = el("div", undefined, "survivor-table-scroll");

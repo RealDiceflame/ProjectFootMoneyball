@@ -23,4 +23,14 @@ jobs:
         with:
           node-version: '22'
       - name: Check public pages, assets and JSON
-        run: node scripts/check-live-site.mjs
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          # On release, Pages may still be serving the previous version.
+          if [ "$TRIGGER" = "push" ]; then
+            for delay in 45 90; do
+              if node scripts/check-live-site.mjs; then exit 0; fi
+              sleep "$delay"
+            done
+          fi
+          node scripts/check-live-site.mjs

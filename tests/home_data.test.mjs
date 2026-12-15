@@ -166,14 +166,17 @@ test("homepage copy keeps the approved tool destinations, metadata, labels and s
   assert.deepEqual([...tools.matchAll(/<a href="([^"]+)"><h3>(.*?)<\/h3><p>(.*?)<\/p><\/a>/g)]
     .map(([, href, heading, description]) => [href, text(heading), text(description)]), [
     ["rankings.html", "Player rankings ↗", "Compare players for your league’s scoring."],
+    ["values.html", "Player Value Lab ↗", "Compare rest-of-season and three-year player outlooks."],
+    ["trade.html", "Trade calculator ↗", "Compare both sides of a trade and see how your lineup changes."],
+    ["draft.html", "Draft calculator ↗", "Compare your next pick with who might be available later."],
     ["special-teams.html", "Kickers & D/ST ↗", "Compare where kickers and defenses are drafted."],
     ["projection.html", "Projection Lab ↗", "Compare player history and season projections."],
     ["survivor.html", "Matchups & Survivor ↗", "Simulate matchups and plan survivor picks."],
     ["league.html", "League simulations ↗", "Explore possible season, playoff and Super Bowl outcomes."],
-    ["odds.html", "Weekly odds ↗", "Compare available odds, market prices and spreads."],
     ["stats.html", "Game results & stats ↗", "Review recorded box scores and season or weekly leaders."],
-    ["values.html", "Player Value Lab ↗", "Compare rest-of-season and three-year player outlooks."],
+    ["odds.html", "Weekly odds ↗", "Compare available odds, market prices and spreads."],
   ]);
+  assert.match(html, /class="home-feature-link" href="matchup\.html">Simulate a game/);
   assert.match(html, /href="stats\.html">Game results &amp; stats<\/a>/);
   assert.match(html, /<label>Report status<select id="injury-filter" title="Only current Out, Doubtful and Injured Reserve reports receive a Risk label\.">/);
   assert.match(html, /<option value="all">All statuses<\/option><option value="risk">Out \/ doubtful \/ injured reserve<\/option>/);
@@ -221,11 +224,17 @@ test("homepage controls and rankings route are wired with unique identifiers", (
   const css = readFileSync(new URL("../docs/home.css", import.meta.url), "utf8");
   assert.match(css, /\.home-news-scroll\s*\{[^}]*max-height:[^}]*overflow-y: auto/);
   const updates = html.indexOf('aria-labelledby="updates-heading"');
-  const firstUpdate = html.slice(updates).match(/<article>([\s\S]*?)<\/article>/)?.[1] || "";
-  assert.match(firstUpdate, /<h3>League simulations<\/h3>/, "The first announcement uses the approved direct title");
-  assert.match(firstUpdate, /<p>Simulate the NFL season and explore possible playoff and Super Bowl outcomes\.<\/p>/, "The first announcement uses the approved description");
-  assert.match(firstUpdate, /<a href="league\.html#bracket-heading">View simulations ↗<\/a>/, "The approved link wording retains its destination");
-  const projectionUpdate = [...html.slice(updates).matchAll(/<article>([\s\S]*?)<\/article>/g)][1]?.[1] || "";
+  const announcements = [...html.slice(updates).matchAll(/<article>([\s\S]*?)<\/article>/g)].map(match => match[1]);
+  assert.deepEqual(announcements.map(row => row.match(/datetime="([^"]+)"/)?.[1]), ["2026-12-15", "2026-11-21", "2026-11-20", "2026-09-13", "2026-09-09"]);
+  const [sportsUpdate, tradeUpdate, draftUpdate, simulationUpdate, projectionUpdate] = announcements;
+  assert.match(sportsUpdate, /NBA, MLB, NHL and CFL scoreboards/);
+  assert.match(sportsUpdate, /aged paper, white or dark mode/);
+  assert.match(sportsUpdate, /href="sports\.html\?league=nba">View scoreboards ↗/);
+  assert.match(tradeUpdate, /href="trade\.html">Compare a trade ↗/);
+  assert.match(draftUpdate, /href="draft\.html">Plan a pick ↗/);
+  assert.match(simulationUpdate, /<h3>League simulations<\/h3>/, "The simulation announcement uses the approved direct title");
+  assert.match(simulationUpdate, /<p>Simulate the NFL season and explore possible playoff and Super Bowl outcomes\.<\/p>/, "The simulation announcement uses the approved description");
+  assert.match(simulationUpdate, /<a href="league\.html#bracket-heading">View simulations ↗<\/a>/, "The approved link wording retains its destination");
   assert.match(projectionUpdate, /<h3>Player history and draft analysis<\/h3>/, "The Projection Lab announcement uses the approved direct title");
   assert.match(projectionUpdate, /<p>Compare historical player performance by age and position\.<\/p>/, "The Projection Lab description uses the approved age-and-position wording");
   assert.match(projectionUpdate, /<a href="projection\.html">View player history ↗<\/a>/, "The approved player-history link opens the Projection Lab without a draft-round jump");

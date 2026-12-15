@@ -1,7 +1,7 @@
 import {validateValueInputs as validateInputs} from './value-input-validation.mjs?v=20261121-trade1';
-import {MODEL_VERSION, valueFormatKey, buildValueBoard} from "./player-values.mjs?v=20261121-values2";
-import {SIMULATION_VALUE_VERSION, buildSimulationValues} from './simulation-values.mjs?v=20261121-values2';
-import {validateSimulationForecasts} from './simulation-rankings.mjs?v=20261121-sim1';
+import {MODEL_VERSION, valueFormatKey, buildValueBoard} from "./player-values.mjs?v=20261215-fixtures1";
+import {SIMULATION_VALUE_VERSION, buildSimulationValues} from './simulation-values.mjs?v=20261215-fixtures1';
+import {validateSimulationForecasts} from './simulation-rankings.mjs?v=20261215-fixtures1';
 import {fetchSnapshot, startAutoRefresh, preserveView, snapshotSignature} from "./auto-refresh.mjs?v=20260927-refresh1";
 import {validateRankings, validateHistory, validateReports} from "./snapshot-validation.mjs?v=20260927-refresh1";
 

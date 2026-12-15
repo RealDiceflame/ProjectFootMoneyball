@@ -82,6 +82,15 @@ stop the process. Metadata limitations are reported separately: an old stored
 payload may have an earlier collection clock than a later unchanged observation.
 This is not evidence that an exact current website JSON export can be replayed.
 
+For such a gap the shadow exporter uses only collection metadata from the
+reference file when the database observation has the same snapshot ID,
+current timestamp and exact file SHA-256. Game metadata is limited to
+`updated_at`, `sources` and `player_credit_changes`. Player history permits
+only `generated_at`. All other fields and statistics still come from the
+stored payload. Each file dependency is listed under `companion_inputs` and
+the original `metadata_vintage_gaps` remain visible. An unverified file cannot
+supply these fields. An unresolved difference still fails the shadow export.
+
 Once the isolated PostgreSQL tests pass, the owner can run:
 
 ```powershell

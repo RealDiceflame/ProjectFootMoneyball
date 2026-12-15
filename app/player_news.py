@@ -378,6 +378,15 @@ def _injury_context(injuries: pd.DataFrame, season: int, now: datetime, schedule
         context.update(status="current" if not matches.empty else "behind",
                        note="Reports include the expected week; missing players have unknown health." if not matches.empty
                        else "The injury source has no reports for the expected week; current health is unknown.")
+        # A fresh download shortly after Tuesday's rollover often still has
+        # only last week's reports. Never carry those designations forward.
+        if (matches.empty and context["latest_report_season"] == season
+                and context["latest_report_week"] == context["expected_week"] - 1):
+            game_day = datetime.combine(first_day, datetime.min.time(), ZoneInfo("America/New_York"))
+            deadline = min(start + timedelta(hours=36), game_day)
+            if start <= now < deadline:
+                context["awaiting_until"] = deadline.isoformat()
+                context["note"] = "Awaiting this week's first injury report. Current health is unknown."
     return context
 
 

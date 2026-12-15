@@ -62,3 +62,19 @@ test('saved rankings share scoring, exclude started games, keep unknown roles un
   const first=data.games[0], board=buildSimulationBoard(data,[],settings,{horizon:'weekly',week:first.week,now:Date.parse(first.kickoff)+1});
   assert.equal(board.rows.find(p=>p.player_id===`DST:${first.home}`).projected_points,null);
 });
+test('simulated week selection and ROS skip postponed, canceled, live and non-regular fixtures', () => {
+  const saved = read('simulation_forecasts'), at = Date.parse(saved.generated_at), settings = {defenses: 'Include'};
+  const fixture = (week, patch = {}) => ({game_id: `${saved.season}_${week}_BUF_KC`, home: 'KC', away: 'BUF',
+    week, kickoff: new Date(at + week * 86400000).toISOString(), players: [], defenses: {KC: 5, BUF: 2}, ...patch});
+  const games = [fixture(1, {status: 'Postponed'}), fixture(2, {status: 'Canceled'}), fixture(3, {completed: true}),
+    fixture(4, {status: 'live'}), fixture(5, {season_type: 'POST'}), fixture(6, {season: saved.season - 1}),
+    fixture(8), fixture(7)];
+  const forecast = horizon => buildSimulationBoard({...saved, games}, [], settings, {horizon, now: at});
+  const weekly = forecast('weekly'), ros = forecast('ros');
+  assert.equal(weekly.week, 7);
+  assert.equal(weekly.rows.find(row => row.player_id === 'DST:KC').projected_points, 5);
+  const team = ros.rows.find(row => row.player_id === 'DST:KC');
+  assert.equal(team.projected_points, 10);
+  assert.deepEqual(team.forecast_games.map(game => game.week), [7, 8]);
+  assert.equal(forecast('draft').rows.find(row => row.player_id === 'DST:KC').projection_expected_games, 17);
+});

@@ -1,5 +1,6 @@
 import gzip
 import json
+from datetime import datetime, timezone
 from types import SimpleNamespace
 import pytest
 import scripts.refresh_site as refresh_site
@@ -113,6 +114,43 @@ def test_injury_provider_manifest_retains_season_and_week_context(tmp_path, monk
     assert injuries["latest_report_season"] == 2025
     assert injuries["latest_report_week"] == 18
     assert injuries["data_updated_at"] is None
+
+
+def test_week_rollover_allows_sync_without_marking_old_reports_current(tmp_path, monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz):
+            return cls(2026, 12, 15, 11, 14, tzinfo=timezone.utc)
+
+    destination = tmp_path / "status.json"
+    destination.write_text(json.dumps({"sources": {"news": {"last_success": "2026-12-14T23:00:00+00:00"}}}))
+    news = {"injury_context": {
+        "status": "behind", "season": 2026, "expected_week": 15,
+        "latest_report_season": 2026, "latest_report_week": 14,
+        "checked_at": "2026-12-15T11:13:00+00:00", "awaiting_until": "2026-12-16T12:00:00-05:00",
+    }, "league_news": {"status": "ok", "items": [{"title": "Headline"}]}}
+    (tmp_path / "news.json").write_text(json.dumps(news))
+    monkeypatch.setattr(refresh_site, "datetime", Clock)
+    monkeypatch.setattr(refresh_site, "ROOT", tmp_path)
+    monkeypatch.setattr(refresh_site, "STATUS", destination)
+    monkeypatch.setattr(refresh_site, "STAGES", [("news", ["fake.py"], ["news.json"])])
+    monkeypatch.setattr(refresh_site, "refresh_stage", lambda *args: True)
+    assert refresh_site.main() == 0
+    payload = json.loads(destination.read_text())
+    assert payload["pending_injury_reports_until"] == "2026-12-16T12:00:00-05:00"
+    assert payload["status"] == "partial_failure" and payload["execution_status"] == "success"
+    assert payload["sources"]["news"]["providers"]["injuries"]["status"] == "behind"
+    assert payload["sources"]["news"]["last_success"] == "2026-12-14T23:00:00+00:00"
+    results = payload["sources"]
+    assert not refresh_site.awaiting_injury_reports(results, datetime(2026, 12, 16, 17, tzinfo=timezone.utc))
+    news["source_health"] = {"rosters": {"status": "failed"}}
+    (tmp_path / "news.json").write_text(json.dumps(news))
+    assert refresh_site.main() == 1
+    del news["source_health"]
+    news["league_news"]["status"] = "cached"
+    (tmp_path / "news.json").write_text(json.dumps(news))
+    assert refresh_site.main() == 1
+    assert "pending_injury_reports_until" not in json.loads(destination.read_text())
 
 
 def test_failed_stage_marks_retained_provider_metadata_saved_without_inventing_provider_failure():

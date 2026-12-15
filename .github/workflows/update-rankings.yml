@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['app/coaching.py', 'app/simulation_inputs.py', 'update_coaching.py', 'update_simulation.py', 'data/coaching_play_callers.json', 'docs/matchup-simulation.mjs', 'scripts/record_simulation.mjs', 'docs/simulation-values.mjs', 'scripts/record_player_values.mjs', 'app/ranking_inputs.py', 'app/defender_inputs.py', 'app/player_values.py', 'update_rankings.py', 'update_defender_status.py', 'docs/ranking-model.mjs', 'docs/defender-model.mjs', 'docs/player-values.mjs', 'docs/projection-model.mjs', 'docs/player-history.mjs', 'docs/fantasy-scoring.mjs', 'docs/injury-status.mjs', 'scripts/record_rankings.mjs', '.github/workflows/update-rankings.yml']
+    paths: ['app/coaching.py', 'app/simulation_inputs.py', 'update_coaching.py', 'update_simulation.py', 'data/coaching_play_callers.json', 'docs/matchup-simulation.mjs', 'docs/forecast-fixtures.mjs', 'docs/simulation-rankings.mjs', 'scripts/record_simulation.mjs', 'docs/simulation-values.mjs', 'scripts/record_player_values.mjs', 'app/ranking_inputs.py', 'app/defender_inputs.py', 'app/player_values.py', 'update_rankings.py', 'update_defender_status.py', 'docs/ranking-model.mjs', 'docs/defender-model.mjs', 'docs/player-values.mjs', 'docs/projection-model.mjs', 'docs/player-history.mjs', 'docs/fantasy-scoring.mjs', 'docs/injury-status.mjs', 'scripts/record_rankings.mjs', '.github/workflows/update-rankings.yml']
   workflow_run:
     workflows: ['Update site data', 'Update game stats', 'Update snap counts']
     types: [completed]
