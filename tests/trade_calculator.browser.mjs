@@ -31,6 +31,10 @@ async function add(page,group,id){await page.locator(`#trade-${group}-picker`).s
 test('value-chart links carry player and scoring into a saved trade without altering draft state',async()=>{
  const{page,context,errors}=await open(`values.html?model=simulation&player=${rated[0].player_id}&horizon=dynasty&ppr=Full+PPR&quarterbacks=2QB&tePremium=%2B0.5`);try{
   await page.locator('#values-rows tr').first().waitFor();assert.equal(await page.locator('[data-horizon="dynasty"]').getAttribute('aria-pressed'),'true');
+  // The board renders before the daily history. Let the history finish so
+  // WebKit does not report interrupted requests when navigating away.
+  await page.locator('#values-history-note').filter({hasNotText:'Checking saved daily captures'}).waitFor();
+  assert.doesNotMatch(await page.locator('#values-history-note').innerText(),/unavailable/);
   await page.evaluate(()=>{localStorage.setItem('project-foot-moneyball:drafted:v1','["test|BUF"]');localStorage.setItem('project-foot-moneyball:settings:v1','{"teams":10}');});
   await page.locator('#values-trade-link').click();await ready(page);assert.equal(await page.locator('#trade-horizon').inputValue(),'dynasty');assert.equal(await page.locator('#trade-ppr').inputValue(),'Full PPR');assert.equal(await page.locator('#trade-receive-list li').count(),1);
   await add(page,'give',rated[1].player_id);assert.match(await page.locator('#trade-verdict').textContent(),/projected points above replacement/);
