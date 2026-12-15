@@ -507,6 +507,11 @@ test("published sports data renders on narrow and wide screens", async t => {
         }
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, key + " " + width);
+      assert.deepEqual(await page.locator("#sports-table tbody th a span").evaluateAll(ranks => ranks.filter(rank => {
+        const range = document.createRange();
+        range.selectNodeContents(rank);
+        return range.getClientRects().length > 1;
+      }).map(rank => rank.textContent)), [], "Standings ranks fit on one line at " + width);
       assert.deepEqual(await page.locator(".sports-nav a:visible, #sports-team, .sports-game-team a, .sports-scroll a").evaluateAll(nodes =>
         nodes.filter(node => node.getBoundingClientRect().height < 44).map(node => node.textContent)), [], key + " " + width);
       if (process.env.LAYOUT_SCREENSHOTS && key === "nhl") {

@@ -66,7 +66,8 @@
 .sports-page .sports-scroll th:first-child { text-align: left; white-space: normal; width: 100%; }
 .sports-page .sports-scroll tbody th { font-size: 14px; font-weight: 600; padding-block: 0; }
 .sports-page .sports-scroll tbody th a { display: flex; align-items: center; min-height: 44px; gap: 10px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-.sports-scroll tbody th a span { color: var(--muted); font-size: 12px; font-weight: 500; }
+.sports-scroll tbody th a span { flex: 0 0 2ch; text-align: right; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 500; }
+.college-football .sports-scroll tbody th a span { flex-basis: 3ch; }
 .sports-page .sports-scroll tbody tr:has(a[aria-current]) > * { color: var(--accent); background: var(--accent-tint); }
 .sports-page .sports-scroll tbody tr:has(a[aria-current]) a { color: var(--accent); font-weight: 800; }
 .sports-page .sports-scroll tbody a:focus-visible { outline-offset: -2px; }
