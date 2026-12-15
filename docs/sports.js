@@ -27,10 +27,13 @@ const stamp = new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", mo
 const gameDate = (date, format = day) => format.format(new Date(date + "T12:00:00Z"));
 const matchupKey = game => JSON.stringify([game.date, game.home, game.away]);
 const pageSize = 6;
+const staleAfter = 8 * 3600000;
+const validName = value => typeof value === "string" && value.trim().length > 0;
 const filters = ["team", "range", "day", "phase", "group"];
 const control = key => $("sports-" + key);
 const selected = key => control(key).value;
 let snapshot, teamMap, doubleheaders, records, lastSignature, watcher, failed = false;
+let leaders, leadersDelayed = false;
 let shown = {};
 
 function external(label, url) {
@@ -40,7 +43,6 @@ function external(label, url) {
 }
 
 function validSnapshot(data) {
-  const validName = value => typeof value === "string" && value.trim().length > 0;
   const validId = value => validName(value) || Number.isSafeInteger(value);
   const validDate = value => validName(value) && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   if (data?.schemaVersion !== 1 || data.league !== league || !validName(data.season) || !Array.isArray(data.teams) || !Array.isArray(data.games)
@@ -241,22 +243,96 @@ function render() {
   if (active) [...document.querySelectorAll("[data-focus-key]")].find(link => link.dataset.focusKey === active)?.focus({preventScroll: true});
 }
 
+function sourceUrl(source) {
+  if (!validName(source?.name) || !validName(source.url)) return null;
+  try {
+    const url = new URL(source.url);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
+// Optional player results are checked independently. A missing or malformed
+// category should never prevent a good scoreboard from reaching the page.
+function readLeaders(data) {
+  const input = data.leaders;
+  if (input?.season !== data.season || !Array.isArray(input.categories) || !sourceUrl(input.source)
+    || !validName(input.updatedAt) || !Number.isFinite(Date.parse(input.updatedAt))
+    || Date.parse(input.updatedAt) > Date.now() + 300000) return null;
+  const categories = new Map();
+  for (const category of input.categories) {
+    if (!validName(category?.id) || !validName(category.label) || !validName(category.unit)
+      || !Array.isArray(category.rows) || !category.rows.length || categories.has(category.id)) continue;
+    const ids = new Set();
+    const ok = category.rows.every(row => {
+      if (!validName(row?.id) || ids.has(row.id) || !validName(row.name)
+        || typeof row.team !== "string" || !Number.isFinite(row.value)) return false;
+      ids.add(row.id);
+      return true;
+    });
+    if (ok) categories.set(category.id, category);
+  }
+  return categories.size ? {...input, categories} : null;
+}
+
+function renderPlayerRows() {
+  const category = leaders.categories.get($("leaders-category").value);
+  const rows = [...category.rows].sort((a, b) => b.value - a.value);
+  const top = rows.slice(0, 10);
+  const digits = Math.min(4, Math.max(...top.map(row => String(row.value).split(".")[1]?.length || 0)));
+  const number = new Intl.NumberFormat("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  $("leaders-scope").textContent = league + " · " + leaders.season + " regular season · All teams · Top " + top.length;
+  $("leaders-table").setAttribute("aria-label", league + " regular-season leaders in " + category.label);
+  $("leaders-unit").textContent = category.unit;
+  $("leaders-unit").title = category.label;
+  let rank = 0;
+  $("leaders-rows").replaceChildren(...top.map((player, i) => {
+    if (rows[i - 1]?.value !== player.value) rank = i + 1;
+    const tie = rank !== i + 1 || rows[i + 1]?.value === player.value;
+    const row = el("tr"), place = el("td", (tie ? "T" : "") + rank), name = el("th", player.name);
+    row.dataset.rank = rank;
+    if (tie) place.setAttribute("aria-label", "Tied for " + rank);
+    name.scope = "row";
+    row.append(place, name, el("td", player.team.trim() || "—"), el("td", number.format(player.value)));
+    return row;
+  }));
+}
+
+function updateLeaders(data, initial) {
+  const next = readLeaders(data);
+  leadersDelayed = leaders?.season === data.season && (!next || Date.parse(next.updatedAt) < Date.parse(leaders.updatedAt));
+  if (leadersDelayed) return;
+  leaders = next;
+  $("leaders").hidden = $("leaders-link").hidden = !leaders;
+  if (!leaders) return;
+  const select = $("leaders-category"), previous = select.value;
+  select.replaceChildren(...[...leaders.categories.values()].map(category => new Option(category.label, category.id)));
+  if (leaders.categories.has(previous)) select.value = previous;
+  renderPlayerRows();
+  const source = $("leaders-source"), focused = source.contains(document.activeElement);
+  source.replaceChildren(external(leaders.source.name, sourceUrl(leaders.source)));
+  if (focused) source.firstElementChild.focus({preventScroll: true});
+  $("leaders-updated").dateTime = leaders.updatedAt;
+  $("leaders-updated").textContent = "Updated " + stamp.format(new Date(leaders.updatedAt)) + " ET";
+  if (initial && location.hash === "#leaders" && document.activeElement === document.body) $("leaders").focus();
+}
+
 function showFreshness() {
   if (!snapshot) return;
   const time = new Date(snapshot.updatedAt);
-  const stale = Date.now() - time.getTime() > 8 * 3600000;
+  const stale = Date.now() - time.getTime() > staleAfter;
   $("league-status").textContent = [failed && "Refresh failed. Showing saved scores.", "Updated " + stamp.format(time) + " ET", stale && "Update delayed"].filter(Boolean).join(" · ");
   $("league-status").classList.toggle("delayed", failed || stale);
+  if (leaders) {
+    const old = Date.now() - Date.parse(leaders.updatedAt) > staleAfter;
+    $("leaders-status").textContent = failed || leadersDelayed || old ? "Update delayed. Showing saved player stats." : "";
+  }
 }
 
 function renderSource(data) {
   const source = $("sports-source");
   source.textContent = "Scores and schedules from ";
-  try {
-    const url = new URL(data.source.url);
-    if (url.protocol !== "https:" || url.username || url.password || !data.source.name) throw new Error("No source link");
-    source.append(external(data.source.name, url.href));
-  } catch { source.append(document.createTextNode(data.source?.name || "the published schedule")); }
+  const url = sourceUrl(data.source);
+  source.append(url ? external(data.source.name, url) : data.source?.name || "the published schedule");
 }
 
 async function load(signal) {
@@ -270,6 +346,7 @@ async function load(signal) {
     doubleheaders = new Set(snapshot.games.filter(game => game.gameNumber > 1).map(matchupKey));
     $("league-context").textContent = sportName + " · " + data.season;
     configureFilters(initial); renderSource(data); render();
+    updateLeaders(data, initial);
     lastSignature = signature;
   }
   failed = false; showFreshness();
@@ -305,6 +382,7 @@ if (sport === "nba") $("group-name").textContent = "Conference";
 $("sports-record-note").textContent = "Based on recorded regular-season finals. Tiebreaks may differ from official standings.";
 $("sports-official").append(external("Official " + league + " schedule", scheduleUrl), external("Official standings", standingsUrl));
 $("league-retry").addEventListener("click", watch);
+$("leaders-category").addEventListener("change", renderPlayerRows);
 for (const key of filters) control(key).addEventListener("change", () => {
   if (key === "team") for (const reset of ["range", "phase", "day", "group"]) control(reset).value = "";
   if (key !== "group") shown = {};

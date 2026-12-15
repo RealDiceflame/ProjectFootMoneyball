@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/sport_schedules.py", "app/cfl_schedule.py", "update_sports.py", ".github/workflows/update-sports.yml"]
+    paths: ["app/sport_schedules.py", "app/sport_leaders.py", "app/nba_nhl_leaders.py", "app/mlb_cfl_leaders.py", "app/cfl_schedule.py", "update_sports.py", ".github/workflows/update-sports.yml"]
   schedule:
     - cron: "17 */2 * * *"
 
@@ -48,5 +48,5 @@ jobs:
       - name: Report failed leagues
         if: always() && steps.refresh.outcome == 'failure'
         run: |
-          echo "One or more leagues kept their previous data. See the collection step for details."
+          echo "One or more schedules or player leaderboards could not refresh. See the collection step for details."
           exit 1

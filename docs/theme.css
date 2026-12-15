@@ -122,7 +122,7 @@ body :is(input,select,textarea):not([type=checkbox],[type=radio]):focus-visible 
   color: white;
 }
 :is(.topbar, .account-header) :focus-visible { outline-color: #ffc0c8 !important; }
-:is(.topbar, .account-header) .theme-picker { position: relative; display: flex; flex: none; width: 164px; align-items: center; }
+:is(.topbar, .account-header) .theme-picker { position: relative; display: flex; flex: none; width: 174px; align-items: center; }
 .theme-picker::before, .theme-picker::after {
   content: "";
   position: absolute;

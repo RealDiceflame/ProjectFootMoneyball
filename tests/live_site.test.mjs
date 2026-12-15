@@ -21,7 +21,10 @@ async function runMonitor(t, change = () => {}) {
       const body = await readFile(file);
       if (!path.endsWith('.json')) return res.end(body);
       const data = JSON.parse(body);
-      if (path.startsWith('/data/sports/')) data.updatedAt = hoursAgo(1);
+      if (path.startsWith('/data/sports/')) {
+        data.updatedAt = hoursAgo(1);
+        if (data.leaders) data.leaders.updatedAt = hoursAgo(1);
+      }
       if (path === '/data/ranking_forecasts.json') {
         data.generated_at = hoursAgo(1);
         for (const key of ['archive_checked_at', 'schedule_checked_at', 'defender_roster_checked_at'])
@@ -56,6 +59,17 @@ test('monitor checks public calculators, workers, models and league files withou
     assert.ok(requests.has('/' + path), path);
   assert.ok(!requests.has('/data/simulation_inputs.json'));
   assert.match(stdout, /0 failure\(s\)/);
+});
+
+test('monitor alerts on stale player results even when game results are fresh', async t => {
+  await assert.rejects(runMonitor(t, (path, data) => {
+    if (data.league === 'NHL') data.leaders = {updatedAt: hoursAgo(9)};
+    if (data.league === 'MLB') data.leaders = {updatedAt: hoursAgo(1), season: data.season, categories: []};
+  }), error => {
+    assert.match(error.stderr, /NHL leaderboard is stale/);
+    assert.match(error.stderr, /Incomplete MLB player leaders/);
+    return true;
+  });
 });
 
 test('monitor reports independent schedule and simulation publication failures together', async t => {

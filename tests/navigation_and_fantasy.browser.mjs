@@ -124,7 +124,7 @@ test("public pages omit My leagues, keep saved league data and reserve Fantasy t
       assert.deepEqual(prototypeLinks, [], `${name} has no prototype links or assets`);
       if (name === "sports.html") {
         assert.equal(await page.locator(".lab-navigation, .lab-nav-menu, .topnav").count(), 0);
-        assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores & schedule", "Standings", "Teams"]);
+        assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores & schedule", "Leaders", "Standings", "Teams"]);
         assert.equal(await page.getByRole("link", {name:/Labs|Fantasy|Rankings|Calculator/i}).count(), 0);
       } else {
         await page.locator(".lab-navigation").waitFor();

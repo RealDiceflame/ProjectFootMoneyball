@@ -17,6 +17,19 @@ The site reads a separate file per league from `docs/data/sports/`. Readers neve
 
 Until each switch the page shows the previous season, including its postseason results. Playoff games with unknown participants are omitted. Unknown start times and venues remain unspecified. Only regular-season finals count toward standings. Tiebreaks are estimates. Use the league links for official playoff seeding.
 
+## Player leaders
+
+Each league has a **Leaders** link once regular-season statistics are available. The tables show up to ten players per category across all teams. The team and date filters apply to game results. Tied values share a rank, with source order deciding the last spot when a tie extends past tenth.
+
+| League | Categories |
+| --- | --- |
+| [NBA](https://www.espn.com/nba/stats/player) | Points, assists, rebounds, steals and blocks per game, using ESPN's qualifying players and displayed precision |
+| [MLB](https://www.mlb.com/stats/) | Home runs, runs batted in, stolen bases, pitcher strikeouts and wins |
+| [NHL](https://www.nhl.com/stats/skaters) | Points, goals, assists and power-play goals |
+| [CFL](https://stats.cfl.ca/stats/leaders) | Passing, rushing and receiving yards, sacks and tackles including special teams |
+
+The updater checks these sources alongside scores. Each league's player table has its own timestamp. A failed player update preserves the same season's last verified table while publishing newer scores. The job signals the failure even when the scoreboard succeeds. A new season never inherits the previous season's leaders.
+
 ## Recovery and verification
 
 1. Check the failed league in the **Update NBA, MLB, NHL and CFL** run. If the provider changed its format, update its reader in `app/sport_schedules.py` or `app/cfl_schedule.py`.
@@ -26,4 +39,4 @@ Until each switch the page shows the previous season, including its postseason r
 
 ## Next steps toward the NFL tools
 
-First add player identities and verified box scores per league. Those records support player leaderboards, game history and availability reports. Then evaluate draft, weekly and remaining-season projections against completed games using scoring rules for each sport. Player values, trade and draft calculators depend on those projections. Odds need a suitable data source for each league. The new league menus omit Labs.
+Expand from season leaders to full rosters, verified box scores and availability reports. Evaluate draft, weekly and remaining-season projections against completed games using scoring rules for each sport. Player values, trade and draft calculators depend on those projections. Odds need a suitable data source for each league. The new league menus omit Labs.

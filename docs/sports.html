@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102746">
-  <meta name="description" content="Explore NBA, MLB, NHL and CFL scores, upcoming games, team schedules and regular-season standings.">
+  <meta name="description" content="Explore NBA, MLB, NHL and CFL scores, upcoming games, team schedules, player leaders and regular-season standings.">
   <title>Scores &amp; standings | OutlierBaseline</title>
   <script src="theme.js?v=20261215-navy1"></script>
   <link rel="stylesheet" href="styles.css?v=20261215-navy1">
   <link rel="stylesheet" href="site-nav.css?v=20261215-navy1">
-  <link rel="stylesheet" href="sports.css?v=20261215-navy1">
+  <link rel="stylesheet" href="sports.css?v=20261215-leaders1">
   <link rel="stylesheet" href="theme.css?v=20261215-navy1">
 </head>
 <body class="sports-page">
   <header class="topbar">
     <a class="brand" href="./" aria-label="OutlierBaseline home"><span class="brand-mark" aria-hidden="true">OB</span><span><strong>OutlierBaseline</strong><small>Be an Outlier. Know your Baseline.</small></span></a>
-    <nav class="sports-nav" aria-label="League sections"><a href="#scores">Scores &amp; schedule</a><a href="#standings">Standings</a><a href="#teams">Teams</a></nav>
+    <nav class="sports-nav" aria-label="League sections"><a href="#scores" aria-label="Scores &amp; schedule">Scores<span> &amp; schedule</span></a><a id="leaders-link" href="#leaders" hidden>Leaders</a><a href="#standings">Standings</a><a href="#teams">Teams</a></nav>
   </header>
   <main id="main-content" tabindex="-1">
     <header class="sports-heading">
@@ -31,11 +31,29 @@
     </section>
     <section id="sports-team-summary" class="sports-team-summary" aria-labelledby="team-heading" hidden></section>
     <div class="sports-workspace" id="sports-workspace" aria-busy="true">
-      <section id="scores" aria-labelledby="scores-heading" tabindex="-1">
-        <div class="sports-section-heading"><h2 id="scores-heading">Scores &amp; schedule</h2><p id="sports-game-count" role="status"></p></div>
-        <p class="sports-note" id="sports-times">We check scores and schedules every two hours. All times Eastern. Updates may be delayed.</p>
-        <div id="sports-games"><p class="sports-note">Loading games…</p></div>
-      </section>
+      <div>
+        <section id="scores" aria-labelledby="scores-heading" tabindex="-1">
+          <div class="sports-section-heading"><h2 id="scores-heading">Scores &amp; schedule</h2><p id="sports-game-count" role="status"></p></div>
+          <p class="sports-note" id="sports-times">We check scores and schedules every two hours. All times Eastern. Updates may be delayed.</p>
+          <div id="sports-games"><p class="sports-note">Loading games…</p></div>
+        </section>
+        <section id="leaders" aria-labelledby="leaders-heading" tabindex="-1" hidden>
+          <div class="sports-section-heading">
+            <h2 id="leaders-heading">Player leaders</h2>
+            <label>Category<select id="leaders-category"></select></label>
+          </div>
+          <p id="leaders-scope" class="sports-note"></p>
+          <table id="leaders-table">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Team</th><th scope="col" id="leaders-unit"></th></tr></thead>
+            <tbody id="leaders-rows"></tbody>
+          </table>
+          <div class="sports-note leaders-meta">
+            <span id="leaders-source"></span>
+            <time id="leaders-updated"></time>
+            <span role="status" id="leaders-status"></span>
+          </div>
+        </section>
+      </div>
       <section id="standings" aria-labelledby="standings-heading" tabindex="-1">
         <div class="sports-section-heading"><h2 id="standings-heading">Standings</h2><label id="group-label" hidden><span id="group-name">Division</span><select id="sports-group"></select></label></div>
         <p id="sports-record-note" class="sports-note">Regular-season results only.</p>
@@ -50,6 +68,6 @@
     <nav id="sports-official" aria-label="Official league links"></nav>
   </footer>
   <script type="module" src="site-nav.js?v=20261215-navy1"></script>
-  <script type="module" src="sports.js?v=20261215-navy1"></script>
+  <script type="module" src="sports.js?v=20261215-leaders1"></script>
 </body>
 </html>

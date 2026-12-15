@@ -33,7 +33,7 @@
 
 /* Shared inputs use visible boundaries; tables and charts keep their explicit
    scrolling regions instead of shrinking labels or hiding wide data. */
-.tool-page :is(input:not([type="checkbox"]):not([type="radio"]), select) { min-width: 0; max-width: 100%; min-height: 44px; border-color: var(--edge); border-radius: 3px; color: var(--ink); background-color: var(--panel); font-size: 16px; }
+.tool-page :is(input:not([type="checkbox"]):not([type="radio"]), select):not(:where(.theme-picker select)) { min-width: 0; max-width: 100%; min-height: 44px; border-color: var(--edge); border-radius: 3px; color: var(--ink); background-color: var(--panel); font-size: 16px; }
 .tool-page input::placeholder { color: var(--muted); opacity: 1; }
 .tool-page :is(.button, .position, .draft-toggle, .values-horizons button, .survivor-controls button) { min-height: 44px; border-radius: 3px; font-size: 14px; }
 .tool-page :is(.button.secondary, .position:not(.active), .draft-toggle:not([aria-pressed="true"]), .values-horizons button:not([aria-pressed="true"]), .survivor-controls button:not(.survivor-primary)) { border-color: var(--edge); }

@@ -42,6 +42,17 @@ function checkLeague(data, league) {
       for (const club of [game.home, game.away]) clubs.set(club, clubs.get(club) + 1);
   }
   if (Math.min(...clubs.values()) < minimum) throw new Error(`Incomplete ${league} schedule`);
+  // Early-season schedules can precede the first qualifying player results.
+  const leaders = data.leaders;
+  if (leaders != null) {
+    requireFresh(leaders.updatedAt, 8, league + ' leaderboard');
+    if (leaders.season !== data.season || !Array.isArray(leaders.categories) || leaders.categories.length < 3 ||
+        !leaders.categories.every(c => c.label && c.unit && Array.isArray(c.rows) && c.rows.length === 10 &&
+          new Set(c.rows.map(row => row.id)).size === 10 &&
+          c.rows.every((r, i) => r.id && r.name && r.team && Number.isFinite(r.value) && r.value >= 0 &&
+            (!i || r.value <= c.rows[i - 1].value))))
+      throw new Error(`Incomplete ${league} player leaders`);
+  }
 }
 
 function checkSnapshot(path, data) {

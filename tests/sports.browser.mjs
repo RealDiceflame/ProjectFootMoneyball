@@ -35,6 +35,20 @@ function fixture(league = "NHL") {
     league, season:"2026", updatedAt:"2026-12-15T16:00:00Z", teams, games};
 }
 
+function playerFixture() {
+  const data = fixture("NBA");
+  const rows = [32.4, 31, 31, 30.2, 29, 28.9, 28.5, 27.8, 27.4, 26.7, 26].map((value, i) => ({
+    id:"player" + i, name: i ? "Player " + (i + 1) : "Alex Example-Surname", team:i % 2 ? "HOM" : "AWY", value,
+  }));
+  data.leaders = {season:data.season, updatedAt:data.updatedAt, source:{name:"Player stats", url:"https://example.org/players"},
+    categories:[
+      {id:"points", label:"Points per game", unit:"PPG", rows},
+      {id:"minutes", label:"Minutes played", unit:"MIN", rows:[{...rows[3], value:1473}, {...rows[0], value:1268}]},
+      {id:"assists", label:"Assists per game", unit:"APG", rows:[{...rows[2], value:8.7}]},
+    ]};
+  return data;
+}
+
 // Serve only the application assets and local league snapshots. No provider traffic.
 async function open(t, data, query = "", {unavailable = false, loading = false} = {}) {
   const context = await browser.newContext({viewport:{width:1440, height:940}, locale:"en-US", timezoneId:"America/Los_Angeles"});
@@ -70,12 +84,14 @@ for (const league of ["NBA", "MLB", "NHL", "CFL"]) {
     const data = fixture(league), {page} = await open(t, data);
     assert.equal(await page.locator(".league-switcher a[aria-current]").textContent(), league);
     assert.equal(await page.locator(".lab-navigation,.lab-nav-menu").count(), 0);
+    assert.equal(await page.locator("#leaders").isHidden(), true);
+    assert.equal(await page.locator("#leaders-link").isHidden(), true);
     assert.equal(await page.locator("#sports-source a").getAttribute("href"), data.source.url);
     assert.equal(await page.locator("#sports-official a").count(), 2);
     const columns = league === "NHL" ? ["OTL", "PTS"] : league === "CFL" ? ["T", "PTS"] : ["PCT"];
-    assert.deepEqual(await page.locator("thead th").allTextContents(), ["Team", "W", "L", ...columns]);
+    assert.deepEqual(await page.locator("#sports-table thead th").allTextContents(), ["Team", "W", "L", ...columns]);
     const first = league === "NHL" ? ["7","0","0","14"] : league === "CFL" ? ["6","0","1","13"] : ["7","0","1.000"];
-    assert.deepEqual(await page.locator("tbody tr:first-child td").allTextContents(), first);
+    assert.deepEqual(await page.locator("#sports-table tbody tr:first-child td").allTextContents(), first);
     assert.deepEqual(await page.locator('[data-game="g7"] .sports-result').allTextContents(), [league === "CFL" ? "2" : "0", "2"]);
     assert.equal(await page.locator('[data-game="scheduled"] .sports-game-state').textContent(), "9:00 PM ET");
     assert.equal(await page.locator('[data-game="tbd"] .sports-game-state').textContent(), "Time TBD");
@@ -86,6 +102,81 @@ for (const league of ["NBA", "MLB", "NHL", "CFL"]) {
     assert.equal(await page.locator("a:focus").getAttribute("data-focus-key"), "g1-away");
   });
 }
+
+test("regular-season player leaders show tied ranks, teams and units independently of game filters", async t => {
+  const data = playerFixture(), {page} = await open(t, data, "&team=a&phase=playoffs&group=West");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.deepEqual(await page.locator(".sports-nav a").allTextContents(), ["Scores & schedule", "Leaders", "Standings", "Teams"]);
+  assert.equal(await page.locator("#leaders-link").isVisible(), true);
+  assert.match(await page.locator("#leaders-scope").textContent(), /NBA · 2026 regular season · All teams · Top 10/);
+  assert.deepEqual(await page.locator("#leaders-rows tr td:first-child").allTextContents(), ["1", "T2", "T2", "4", "5", "6", "7", "8", "9", "10"]);
+  assert.deepEqual(await page.locator("#leaders-rows tr:first-child > *").allTextContents(), ["1", "Alex Example-Surname", "AWY", "32.4"]);
+  assert.equal(await page.locator("#leaders-unit").textContent(), "PPG");
+  assert.equal(await page.locator("#leaders-source a").getAttribute("href"), data.leaders.source.url);
+  assert.equal(await page.locator("#leaders-updated").getAttribute("datetime"), data.leaders.updatedAt);
+  assert.equal(await page.locator("#leaders-status").textContent(), "");
+  await page.selectOption("#leaders-category", "minutes");
+  await page.click("#sports-reset");
+  await page.selectOption("#sports-day", "2026-12-01");
+  assert.equal(await page.locator("#leaders-unit").textContent(), "MIN");
+  assert.equal(await page.locator("#leaders-rows tr").count(), 2);
+  assert.equal(await page.locator("#leaders-rows tr:first-child td:last-child").textContent(), "1,473");
+  for (const width of [320, 390, 768, 781, 1024, 1440]) {
+    await page.setViewportSize({width, height:900});
+    await page.selectOption("#leaders-category", "points");
+    await page.click("#leaders-link");
+    await page.waitForFunction(() => document.querySelector("#leaders-rows tr:last-child").getBoundingClientRect().bottom <= innerHeight);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "Leaders fit " + width);
+    assert.equal(await page.locator("#leaders-table tr > :nth-child(3)").evaluateAll(cells => cells.every(cell => {
+      const label = document.createRange();
+      label.selectNodeContents(cell);
+      return label.getClientRects().length === 1;
+    })), true, "Team abbreviations fit on a single line at " + width);
+    assert.equal(await page.locator("#leaders-category").evaluate(node => node.getBoundingClientRect().height >= 44), true);
+    assert.equal(await page.locator(".sports-nav a").evaluateAll(links =>
+      new Set(links.map(link => link.getBoundingClientRect().top)).size), 1, "One navigation row at " + width);
+    if (process.env.LAYOUT_SCREENSHOTS) await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, "leaders-" + width + ".png")});
+  }
+});
+
+test("bad optional leader data cannot hide the scores or display a different season", async t => {
+  for (const invalid of [{season:"2025"}, {updatedAt:"invalid"}, {updatedAt:"2030-01-01T00:00:00Z"},
+    {source:{name:"Invalid", url:"javascript:alert(1)"}}, {categories:[null, {}, {id:"p", label:"Points", unit:"PTS", rows:[null]}]}]) {
+    const data = playerFixture();
+    Object.assign(data.leaders, invalid);
+    const {page} = await open(t, data);
+    assert.equal(await page.locator("#leaders-link").isHidden(), true);
+    assert.equal(await page.locator("#leaders").isHidden(), true);
+    assert.equal(await page.locator("#sports-table tbody tr").count(), 3);
+    assert.equal(await page.locator("#sports-game-count").textContent(), "13 games");
+  }
+});
+
+test("late, missing and recovered player stats preserve the selected category and update their own timestamp", async t => {
+  const data = playerFixture();
+  data.leaders.updatedAt = "2026-12-15T08:00:00Z";
+  data.leaders.categories.push({id:"bad", label:"Incomplete", unit:"BAD", rows:[{name:"No id"}]});
+  const {page, state} = await open(t, data, "#leaders");
+  assert.equal(await page.locator("#leaders-category option").count(), 3);
+  assert.match(await page.locator("#leaders-status").textContent(), /Update delayed/);
+  assert.doesNotMatch(await page.locator("#league-status").textContent(), /delayed/);
+  await page.selectOption("#leaders-category", "minutes");
+  await page.locator("#leaders-category").focus();
+  state.data = {...data, leaders:null, games:data.games.slice(1)};
+  await page.clock.fastForward(301000);
+  await page.getByText("12 games", {exact:true}).waitFor();
+  assert.equal(await page.locator("#leaders-rows tr").count(), 2);
+  assert.match(await page.locator("#leaders-status").textContent(), /saved player stats/);
+  data.leaders.updatedAt = "2026-12-15T17:00:00Z";
+  data.leaders.categories[1].rows[0].value = 1504;
+  state.data = data;
+  await page.clock.fastForward(301000);
+  await page.getByText("1,504", {exact:true}).waitFor();
+  assert.equal(await page.locator("#leaders-category").inputValue(), "minutes");
+  assert.equal(await page.locator("#leaders-category:focus").count(), 1);
+  assert.equal(await page.locator("#leaders-updated").getAttribute("datetime"), data.leaders.updatedAt);
+  assert.equal(await page.locator("#leaders-status").textContent(), "");
+});
 
 test("the second game of a doubleheader can have no start time and neutral sites are labeled", async t => {
   const data = fixture("MLB");
@@ -106,9 +197,9 @@ test("team links preserve a shareable view with past and upcoming games, groups,
   assert.equal(await page.locator("#team-heading").textContent(), "Away Team");
   assert.deepEqual(await page.locator("#sports-team-summary dd").allTextContents(), ["0–6–1", "—", "0-6-1", "0-6-1", "OTL1"]);
   assert.equal(await page.locator('[data-range="upcoming"] article').count(), 2);
-  assert.equal(await page.locator("tbody [aria-current]").count(), 1);
+  assert.equal(await page.locator("#sports-table tbody [aria-current]").count(), 1);
   await page.selectOption("#sports-group", "West");
-  assert.equal(await page.locator("tbody tr").count(), 1);
+  assert.equal(await page.locator("#sports-table tbody tr").count(), 1);
   await page.selectOption("#sports-range", "results");
   await page.selectOption("#sports-phase", "playoffs");
   await page.selectOption("#sports-day", "2026-12-07");
@@ -130,7 +221,7 @@ test("team links preserve a shareable view with past and upcoming games, groups,
     await page.selectOption("#sports-range", filter);
     assert.equal(await page.locator("article").count(), count);
   }
-  await page.locator("tbody a").first().click();
+  await page.locator("#sports-table tbody a").first().click();
   await ready(page);
   assert.equal(await page.locator("#team-heading").textContent(), "Home Team");
 });
@@ -197,11 +288,22 @@ test("published sports data renders on narrow and wide screens", async t => {
     assert.equal(await page.locator("#sports-game-count").textContent(), data.games.length + " games", key);
     assert.equal(await page.locator("#sports-team option").count(), data.teams.length + 1, key);
     if (data.games.some(g => g.phase === "regular" && g.status === "final"))
-      assert.equal(await page.locator("tbody tr").count(), data.teams.length, key);
+      assert.equal(await page.locator("#sports-table tbody tr").count(), data.teams.length, key);
+    if (data.leaders?.categories.length) {
+      assert.equal(await page.locator("#leaders-link").isVisible(), true, key);
+      await page.setViewportSize({width:320, height:940});
+      for (const category of data.leaders.categories) {
+        await page.selectOption("#leaders-category", category.id);
+        const rendered = await page.locator("#leaders-rows tr").evaluateAll(rows => rows.map(row =>
+          [row.cells[1].textContent, row.cells[2].textContent, Number(row.cells[3].textContent.replaceAll(",", ""))]));
+        assert.deepEqual(rendered, category.rows.map(p => [p.name, p.team, p.value]), key + " " + category.label);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), category.label);
+      }
+    }
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({width, height:940});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, key + " " + width);
-      assert.deepEqual(await page.locator(".sports-nav a, #sports-team, .sports-game-team a, .sports-scroll a").evaluateAll(nodes =>
+      assert.deepEqual(await page.locator(".sports-nav a:visible, #sports-team, .sports-game-team a, .sports-scroll a").evaluateAll(nodes =>
         nodes.filter(node => node.getBoundingClientRect().height < 44).map(node => node.textContent)), [], key + " " + width);
       if (process.env.LAYOUT_SCREENSHOTS && key === "nhl") {
         await page.screenshot({path:resolve(process.env.LAYOUT_SCREENSHOTS, "sports-" + width + ".png")});

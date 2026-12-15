@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from app.sport_schedules import collect_nba, collect_nhl, collect_mlb
+from app.sport_leaders import refresh_leaders
 
 SPORTS = Path(__file__).resolve().parent / "docs" / "data" / "sports"
 TEAM_COUNTS = {"NBA": 30, "MLB": 30, "NHL": 32, "CFL": 9}
@@ -72,15 +73,17 @@ def validate(data, league, previous=None):
     return len(completed)
 
 
-def publish(data, league, directory=SPORTS):
+def publish(data, league, directory=SPORTS, *, refresh=None):
     destination = directory / f"{league.lower()}.json"
     previous = json.loads(destination.read_text(encoding="utf8")) if destination.exists() else None
     finished = validate(data, league, previous)
+    complete = refresh(data, previous) if refresh else True
     directory.mkdir(parents=True, exist_ok=True)
     temp = destination.with_suffix(".json.tmp")
     temp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf8")
     temp.replace(destination)
     print(f'{league} {data["season"]} · {len(data["teams"])} teams · {len(data["games"])} games · {finished} finals')
+    return complete
 
 
 def main():
@@ -96,7 +99,8 @@ def main():
                 data = collect_cfl(year)
             else:
                 data = {"NBA": collect_nba, "MLB": collect_mlb, "NHL": collect_nhl}[league](year)
-            publish(data, league)
+            if not publish(data, league, refresh=refresh_leaders):
+                failed.append(league)
         except Exception as error:
             failed.append(league)
             print(f"{league} kept its previous snapshot. {type(error).__name__}: {error}", file=sys.stderr)
