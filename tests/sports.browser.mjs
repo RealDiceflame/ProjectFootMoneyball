@@ -149,11 +149,14 @@ test("old CFL bookmarks open college football with FBS-only standings and comple
   assert.equal(await page.locator("#sports-group").inputValue(), "Mountain West Conference");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({width, height:900});
-    assert.ok(await page.locator(".league-switcher a").evaluateAll(links => links.every(link => {
+    const issues = await page.locator(".league-switcher a").evaluateAll(links => links.flatMap(link => {
       const label = document.createRange(), box = link.getBoundingClientRect();
       label.selectNodeContents(link);
-      return box.width >= 43.5 && box.height >= 44 && box.right <= innerWidth && label.getClientRects().length === 1;
-    })), "All league links fit on one line at " + width);
+      const lines = label.getClientRects().length, textWidth = label.getBoundingClientRect().width;
+      return box.width >= 43.5 && box.height >= 44 && box.right <= innerWidth && lines === 1 && textWidth <= box.width
+        ? [] : [{text:link.textContent, lines, textWidth, width:box.width, right:box.right, height:box.height}];
+    }));
+    assert.deepEqual(issues, [], "All league links fit on one line at " + width);
     assert.equal(await page.locator("#sports-group").evaluate(node => node.getBoundingClientRect().right <= innerWidth), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     if (process.env.LAYOUT_SCREENSHOTS) {
