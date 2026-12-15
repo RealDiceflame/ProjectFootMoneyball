@@ -77,11 +77,11 @@ test("roster totals exclude bench and IR from starters; unknown properties are n
 test("all public site pages use the same cache-busted navigation without prototype links", () => {
   const root = new URL("../docs/", import.meta.url);
   const pages = readdirSync(root).filter(name => name.endsWith(".html"));
-  assert.equal(pages.length, 14);
+  assert.equal(pages.length, 15);
   for (const page of pages) {
     const html = readFileSync(new URL(page, root), "utf8");
     for (const file of ["site-nav.js", "site-nav.css", "theme.js", "theme.css"]) {
-      const version = file.startsWith("site-nav.") ? "20261215-cfb1" : "20261215-navy1";
+      const version = file.startsWith("site-nav.") ? "20261215-players1" : "20261215-navy1";
       assert.ok(html.includes(file + "?v=" + version), page + " missing " + file);
     }
     assert.doesNotMatch(html, /(?:href|src)\s*=\s*["'][^"']*(?:fantasy\.(?:html|js|css)|fantasy-leagues\.mjs)/i, page);

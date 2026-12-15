@@ -21,6 +21,15 @@ async function runMonitor(t, change = () => {}) {
       const body = await readFile(file);
       if (!path.endsWith('.json')) return res.end(body);
       const data = JSON.parse(body);
+      if (path.startsWith('/data/players/')) {
+        // Keep the relative dates of saved market quotes when aging the fixture.
+        const shift = Date.now() - 3600000 - Date.parse(data.updatedAt);
+        if (data.leagues) for (const games of Object.values(data.leagues)) for (const game of Object.values(games)) {
+          game.start = new Date(Date.parse(game.start) + shift).toISOString();
+          for (const book of game.books) if (book.updatedAt) book.updatedAt = new Date(Date.parse(book.updatedAt) + shift).toISOString();
+        }
+        data.updatedAt = new Date(Date.parse(data.updatedAt) + shift).toISOString();
+      }
       if (path.startsWith('/data/sports/')) {
         data.updatedAt = hoursAgo(1);
         if (data.leaders) data.leaders.updatedAt = hoursAgo(1);
@@ -65,10 +74,14 @@ test('monitor checks public calculators, workers, models and league files withou
 test('monitor alerts on stale player results even when game results are fresh', async t => {
   await assert.rejects(runMonitor(t, (path, data) => {
     if (data.league === 'NHL') data.leaders = {updatedAt: hoursAgo(9)};
+    if (path === '/data/players/nba.json') data.updatedAt = hoursAgo(50);
+    if (path === '/data/players/spreads.json') data.updatedAt = hoursAgo(17);
     if (data.league === 'CFB') data.fcsLeaders = {updatedAt: hoursAgo(9)};
     if (data.league === 'MLB') data.leaders = {updatedAt: hoursAgo(1), season: data.season, categories: []};
   }), error => {
     assert.match(error.stderr, /NHL leaderboard is stale/);
+    assert.match(error.stderr, /NBA player history is stale/);
+    assert.match(error.stderr, /Pregame lines is stale/);
     assert.match(error.stderr, /FCS leaderboard is stale/);
     assert.match(error.stderr, /Incomplete MLB player leaders/);
     return true;

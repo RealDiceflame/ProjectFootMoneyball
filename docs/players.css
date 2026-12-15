@@ -1,0 +1,63 @@
+.player-page .sports-nav a[aria-current] { box-shadow: inset 0 -3px var(--red); }
+.player-layout { display: grid; grid-template-columns: minmax(292px, 27%) minmax(0, 1fr); gap: clamp(22px, 4vw, 64px); padding-top: 26px; }
+.player-layout :is(input,select,button) { min-height: 44px; color: var(--ink); font: inherit; font-size: 15px; }
+.player-layout :is(input,select) { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); }
+.player-layout label, .list-heading { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.player-layout button { padding: 0; border: 0; color: var(--blue); background: transparent; text-decoration: underline; font-weight: 600; cursor: pointer; }
+.player-layout :is(label select, input) { margin-top: 5px; }
+#directory, #profile { min-width: 0; scroll-margin: 12px; }
+.sports-page #profile:focus-visible { outline: 0; }
+#profile:focus-visible #player-name { box-shadow: inset 3px 0 var(--accent); padding-left: 10px; }
+.player-filters select { text-overflow: ellipsis; }
+#directory > label { font-size: 19px; font-weight: 800; color: var(--ink); }
+.player-filters { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px; margin: 13px 0 4px; }
+.player-filters label { min-width: 0; }
+.player-page :is(.profile-meta,.list-heading,.trend-header) { display: flex; justify-content: space-between; gap: 4px 18px; align-items: center; flex-wrap: wrap; }
+#people { border-block: 1px solid var(--line-strong); max-height: 62vh; overflow-y: auto; scrollbar-color: var(--edge) transparent; }
+#people a { display: flex; flex-direction: column; justify-content: center; min-height: 63px; padding: 8px 10px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#people a:last-child { border-bottom: 0; }
+#people a:hover { background: var(--raised); }
+#people a:focus-visible { outline-offset: -3px; }
+#people a[aria-current] { background: var(--accent-tint); box-shadow: inset 3px 0 var(--accent); color: var(--accent); }
+#people span, #people p { font-size: 13px; color: var(--muted); }
+#people p { padding-block: 14px; }
+#more { width: 100%; margin-top: 6px; }
+#profile { overflow-wrap: anywhere; }
+#profile h2 { font-size: clamp(28px, 3vw, 44px); line-height: 1.1; letter-spacing: -.04em; }
+.profile-meta { color: var(--muted); font-size: 15px; margin-block: 10px 16px; }
+#profile a { display: inline-flex; align-items: center; color: var(--blue); min-height: 44px; font-weight: 650; }
+#profile .back { display: none; }
+.comparison { padding: clamp(12px, 2vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+#metric { max-width: 100%; width: auto; padding-right: 24px; }
+#profile h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.3; }
+#chart { display: grid; gap: 10px; margin-top: 16px; font-variant-numeric: tabular-nums; }
+.bar { display: grid; grid-template-columns: minmax(72px, 18%) 1fr minmax(54px, auto); gap: 12px; align-items: center; font-size: 14px; }
+.bar span { font-weight: 650; }
+.bar small { display: block; color: var(--muted); }
+.bar b { text-align: right; }
+.bar i { position: relative; height: 12px; border-radius: 2px; background: var(--raised); }
+.bar i::after { content: ""; position: absolute; inset: 0 auto 0 var(--offset); width: var(--length); border-radius: 2px; background: var(--blue); }
+.bar:first-child i::after { background: var(--accent); }
+.bar:first-child b { color: var(--accent); }
+.profile-tables section { margin-top: 26px; }
+.profile-tables .sports-scroll { margin-top: 9px; overflow-x: auto; }
+.profile-tables .sports-scroll :is(td,th) { padding-block: 11px; font-size: 14px; }
+.profile-tables .sports-scroll th:first-child { width: auto; white-space: nowrap; }
+.profile-tables .sports-scroll tbody th { font-weight: 700; }
+.profile-tables summary { font-size: 13px; font-weight: 600; color: var(--blue); }
+.profile-tables details p, #coverage { font-size: 13px; line-height: 1.65; color: var(--muted); }
+#coverage { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px; }
+@media (max-width: 760px) {
+  .player-layout { display: flex; flex-direction: column; padding-top: 14px; gap: 12px; }
+  #directory { width: 100%; }
+  #people { max-height: 265px; }
+  #profile .back { display: inline-flex; font-size: 14px; margin-bottom: 8px; }
+  #profile { padding-top: 4px; border-top: 2px solid var(--ink); }
+  #metric { width: 100%; }
+  .player-page :is(input,select) { font-size: 16px; }
+  .player-page .sports-nav { gap: 0 8px; }
+  .player-page .sports-nav a { font-size: 12px; }
+  .player-page .profile-tables .sports-scroll :is(td,th) { padding-inline: 8px; }
+  .profile-tables::before { content: "Swipe across a table to see more columns."; display: block; margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .bar { gap: 8px; }
+}

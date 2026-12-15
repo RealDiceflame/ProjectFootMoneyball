@@ -1,5 +1,6 @@
 import {fetchSnapshot, startAutoRefresh} from "./auto-refresh.mjs?v=20261215-navy1";
 import {standings} from "./sport-standings.mjs?v=20261215-cfb1";
+import {marketLine, watchMarkets} from "./sportsbook-lines.mjs?v=20261215-players1";
 
 // Legacy team ids could point to unrelated schools, so start old links at all FBS teams.
 if (new URLSearchParams(location.search).get("league")?.toLowerCase() === "cfl") {
@@ -21,6 +22,7 @@ const league = sport.toUpperCase(), [sportName, scheduleUrl, standingsUrl] = lea
 const college = sport === "cfb", leagueName = college ? "College football" : league;
 const eligible = team => !college || team[division] === true;
 const allTeams = college ? "All " + subdivision + " teams" : "All teams";
+const directory = "players.html?league=" + sport + (college && division === "fcs" ? "&division=fcs" : "");
 const phases = {regular: "Regular season", playoffs: college && division === "fbs" ? "Bowls & playoffs" : "Playoffs",
   preseason: "Preseason", other: college ? "Conference championships" : "Other"};
 const conferenceRecord = row => row.conferencePct == null ? "—" : row.conferenceWins + "–" + row.conferenceLosses;
@@ -139,6 +141,9 @@ function renderTeam() {
   clear.href = "sports.html?league=" + sport + (college && division === "fcs" ? "&division=fcs" : "");
   clear.dataset.focusKey = "all-teams";
   title.append(el("p", [row.group, college ? snapshot.season + " season" : "Regular season"].filter(Boolean).join(" · "), "sports-kicker"), heading, clear);
+  const players = el("a","Player profiles →", "team-profiles");
+  players.href = directory + "&team=" + encodeURIComponent(row.id);
+  title.append(players);
   const facts = el("dl");
   const record = [row.wins, row.losses];
   if (sport === "nhl") record.push(row.overtimeLosses);
@@ -181,6 +186,7 @@ function gameCard(game) {
   const stage = college && validName(game.eventName) ? game.eventName
     : college && game.phase === "regular" && game.conferenceGame ? "Conference game" : phases[game.phase];
   card.append(el("p", [stage, meeting, game.neutralSite && "Neutral site", game.venue].filter(Boolean).join(" · "), "sports-venue"));
+  if (game.status === "scheduled") card.append(marketLine(league, game, home.abbr, away.abbr));
   return card;
 }
 
@@ -318,7 +324,11 @@ function renderPlayerRows() {
   $("leaders-rows").replaceChildren(...top.map((player, i) => {
     if (rows[i - 1]?.value !== player.value) rank = i + 1;
     const tie = rank !== i + 1 || rows[i + 1]?.value === player.value;
-    const row = el("tr"), place = el("td", (tie ? "T" : "") + rank), name = el("th", player.name);
+    const row = el("tr"), place = el("td", (tie ? "T" : "") + rank), name = el("th");
+    const profile = el("a",player.name);
+    profile.href = directory + "&player=" + encodeURIComponent(player.id);
+    profile.dataset.leaderId = "player-" + player.id;
+    name.append(profile);
     row.dataset.rank = rank;
     if (tie) place.setAttribute("aria-label", "Tied for " + rank);
     name.scope = "row";
@@ -424,6 +434,9 @@ function watch() {
 document.title = (college ? subdivision + " " : "") + leagueName + " scores & standings | OutlierBaseline";
 $("league-heading").textContent = leagueName + " scores & standings";
 $("league-context").textContent = sportName;
+$("player-directory").href = directory;
+$("player-directory").textContent = (college ? subdivision + " " : "") + "Player profiles →";
+watchMarkets();
 if (sport === "nba" || college) $("group-name").textContent = "Conference";
 if (college) {
   document.body.classList.add("college-football");

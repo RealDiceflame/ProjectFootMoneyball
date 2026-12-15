@@ -41,6 +41,32 @@ The updater checks these sources alongside scores. Each league's player table ha
 3. Check the team and game counts and compare records against the official standings. The updater rejects duplicate IDs, unknown teams, invalid final scores, incomplete seasons, missing finals and season reversals before replacing a file. Other valid leagues can still be published. Rerun the workflow on main after a temporary outage.
 4. Run `python -m pytest tests/test_sport_schedules.py tests/test_college_schedule.py`, `node --test tests/sport_standings.test.mjs` and the browser tests in `tests/sports.browser.mjs`. After deployment use `node scripts/check-live-site.mjs` to check the public files.
 
-## Next steps toward the NFL tools
+## Player profiles and history
 
-Expand from season leaders to full rosters, verified box scores and availability reports. Evaluate draft, weekly and remaining-season projections against completed games using scoring rules for each sport. Player values, trade and draft calculators depend on those projections. Odds need a suitable data source for each league. The new league menus omit Labs.
+Open [Player profiles](https://outlierbaseline.com/players.html) from the home page or choose a name in any league leaderboard. On this page the league bar switches directories. Search by name or team, then select a statistic to compare seasons. A profile URL includes the player ID, so two people with the same name keep separate records. The directory uses the latest recorded team. A trade or transfer keeps earlier statistics under the same provider ID. Team changes can affect how a provider credits season totals.
+
+| Directory | History and coverage |
+| --- | --- |
+| [NFL](https://outlierbaseline.com/players.html?league=nfl) | Available regular-season [nflverse](https://github.com/nflverse/nflverse-data/releases/tag/stats_player) box scores from 2016 onward. Nonzero categories include offense, defense, special teams and recorded fantasy scoring. Longest kicks and punts use the maximum. |
+| [NBA](https://outlierbaseline.com/players.html?league=nba) | Three seasons of ESPN regular-season per-game and shooting statistics, including players below the leaderboard qualifying threshold. |
+| [MLB](https://outlierbaseline.com/players.html?league=mlb) | Three regular seasons of MLB batting and pitching statistics. IP uses baseball innings notation. |
+| [NHL](https://outlierbaseline.com/players.html?league=nhl) | Three regular seasons of NHL skater and goalie statistics. |
+| [FBS](https://outlierbaseline.com/players.html?league=cfb) and [FCS](https://outlierbaseline.com/players.html?league=cfb&division=fcs) | Three ESPN seasons. Prior totals can include postseason games. The current year follows ESPN season totals as described above. Players transferring between subdivisions appear under the most recent one. |
+
+Only players with published statistics appear. A blank season or a dash means there is no usable record. Missing values are never filled with estimates. The [player and line updater](../.github/workflows/update-players.yml) runs the profiles daily at 10:47 UTC. To refresh a single directory, run `python update_players.py CFB` or substitute NFL, NBA, MLB or NHL. The college collector reuses the last two seasons in the current file. For a historical correction, rebuild it with `collect_college_players(schedule, previous=None)` and validate the result before publication.
+
+## Pregame spreads
+
+Game cards and the [NFL odds page](https://outlierbaseline.com/odds.html) show a seven-day window. The full-game line is a sportsbook estimate, independent of the NFL prediction tools. Baseball uses the run line and hockey the puck line. The collector pairs both sides of a game and takes the arithmetic mean of the home handicap across distinct books, rounding once to two decimals. A home line of −3 and another of −3.5 yield a displayed favorite of −3.25. Expand the line to inspect each quote. One book is named directly. Missing, expired or unmatched quotes show as unavailable. Games stop showing a pregame quote when they start. Reference lines and prediction exchanges are excluded.
+
+Without a private key, ESPN and any usable sportsbook rows from the existing NFL odds file are checked every two hours. Some providers supply no publication time. The displayed check time is when the site collected the data. The browser checks for updates every five minutes and hides stale quotes after 14 hours.
+
+### Optional free multi-book coverage
+
+1. Request the [free Starter plan](https://the-odds-api.com/) from The Odds API. Confirm the current credit limit, coverage and [display terms](https://the-odds-api.com/terms-and-conditions.html).
+2. Store the issued key as `SPREADS_API_KEY` in [the repository’s Actions secrets](https://github.com/RealDiceflame/ProjectFootMoneyball/settings/secrets/actions/new). Keep the key out of the website, chat and repository files. This setting is separate from the existing NFL odds provider.
+3. The next scheduled run at 10:47 or 22:47 UTC will include this feed. Look for the average counts in [Refresh player history and pregame spreads](https://github.com/RealDiceflame/ProjectFootMoneyball/actions/workflows/update-players.yml). A manual run also checks all available feeds.
+
+Only one US region and the spreads market are requested. [Current quota rules](https://the-odds-api.com/liveapi/guides/v4/#usage-quota-costs) allow at most six scheduled credits per check, including separate FBS and FCS sport keys. Two daily checks over 31 days use up to 372 credits. Manual runs, code-triggered refreshes and other uses of the same key can consume more. Adding the key does not guarantee multiple books for every game. Removing it returns to public checks on the next scheduled run.
+
+The player directories and line summaries are saved separately from schedules. Each validated file can publish if another feed fails. Run `python update_players.py spreads` for the lines alone. The result contains normalized spreads and source names. The key and raw provider responses stay out of the published files.

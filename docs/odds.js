@@ -1,3 +1,4 @@
+import {marketLine, watchMarkets} from "./sportsbook-lines.mjs?v=20261215-players1";
 import {
   defaultWeek,
   filterOddsGames,
@@ -51,8 +52,8 @@ function sportsbookConnection(payload, {now = Date.now(), refreshFailed = false}
     detail: `${status === "fallback" ? "The backup feed supplied this snapshot. " : "The primary feed supplied this snapshot. "}Last successful check ${new Date(checked).toLocaleString()}. Published updates load automatically; displayed prices are saved quotes.`,
   };
   if (status === "not_configured") return {
-    connected: false, title: "Sportsbook comparison is not configured",
-    detail: "No licensed sportsbook feed was requested. Public market sources are reported separately in Data refresh.",
+    connected: false, title: "Full sportsbook price comparison is not configured",
+    detail: "Pregame spreads are collected separately. Open a spread to see the books behind it. Averages use one line per book. Filters apply to the market prices below.",
   };
   if (status === "no_upcoming_markets" && !payload.has_sportsbooks) return {
     connected: false, title: "No upcoming sportsbook markets",
@@ -243,11 +244,11 @@ function renderGame(game) {
   if (!markets.children.length) {
     const pending = document.createElement("p");
     pending.className = "odds-lines-pending";
-    pending.textContent = "Lines have not been posted for this matchup yet.";
+    pending.textContent = "No additional market prices available.";
     markets.append(pending);
   }
 
-  card.append(header, metadata, markets);
+  card.append(header, metadata, marketLine("NFL",game), markets);
   return card;
 }
 
@@ -369,6 +370,7 @@ ui.markets.addEventListener("click", event => {
 });
 ui.clear.addEventListener("click", clearFilters);
 
+watchMarkets();
 startAutoRefresh(load, {onError: () => {
   ui.shell.setAttribute("aria-busy", "false");
   ui.status.textContent = state.payload ? `${loadedStatus} · Refresh unavailable; keeping last loaded data` : "Weekly odds unavailable; retrying automatically";

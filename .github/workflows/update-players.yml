@@ -1,0 +1,68 @@
+name: Refresh player history and pregame spreads
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/nfl_players.py", "app/pro_players.py", "app/college_players.py", "app/sport_spreads.py", "update_players.py", ".github/workflows/update-players.yml"]
+  schedule:
+    # Daily player tables. The two main checks can use the optional multi-book feed.
+    - cron: "47 10 * * *"
+    - cron: "47 22 * * *"
+    - cron: "47 0,2,4,6,8,12,14,16,18,20 * * *"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sports-player-refresh
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install requests pandas
+      - name: Check pregame lines independently of historical data
+        id: lines
+        continue-on-error: true
+        env:
+          SPREADS_API_KEY: ${{ secrets.SPREADS_API_KEY }}
+          EXTRA_CHECK: ${{ github.event.schedule == '47 0,2,4,6,8,12,14,16,18,20 * * *' }}
+        run: |
+          if [ "$EXTRA_CHECK" = "true" ] && [ -n "$SPREADS_API_KEY" ]; then
+            echo "Using twice-daily multi-book checks."
+          else
+            python update_players.py spreads
+          fi
+      - name: Update season statistics from the archive and league feeds
+        if: github.event_name != 'schedule' || github.event.schedule == '47 10 * * *'
+        id: history
+        continue-on-error: true
+        run: python update_players.py NFL NBA MLB NHL CFB
+      - name: Publish validated files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add docs/data/players/*.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh player history and pregame markets"
+            python scripts/push_snapshot.py
+            python scripts/request_pages_build.py
+          fi
+      - name: Report partial failures
+        if: always() && (steps.lines.outcome == 'failure' || steps.history.outcome == 'failure')
+        run: |
+          echo "A feed failed validation. Check the affected players or lines above."
+          exit 1

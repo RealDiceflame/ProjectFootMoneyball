@@ -40,7 +40,9 @@ function leaderCard(metric, rows) {
   table.setAttribute("aria-label",`Top 10 · ${metric.label}`);
   for(const text of ["Rank","Player",metricUnit(metric)]){const th=el("th",text);th.scope="col";labels.append(th);}head.append(labels);
   for(const row of rows){
-    const tr=el("tr"),player=el("th",row.player);player.scope="row";
+    const tr=el("tr"),player=el("th"),profile=el("a",row.player,"stats-profile");player.scope="row";
+    profile.href = "players.html?league=nfl&player=" + encodeURIComponent(row.player_id);
+    player.append(profile);
     player.append(el("span",`${row.teams.join(" / ")} · ${row.position}`,"stats-player-team"));
     const rank=el("td",String(row.rank),"stats-rank");
     if(rows.filter(other=>other.rank===row.rank).length>1)rank.setAttribute("aria-label",`Joint rank ${row.rank}`);
