@@ -1,14 +1,14 @@
 {
-  "started_at": "2026-12-30T05:12:38.052116+00:00",
-  "completed_at": "2026-12-30T05:13:23.140957+00:00",
+  "started_at": "2026-12-30T11:10:45.928158+00:00",
+  "completed_at": "2026-12-30T11:11:26.633591+00:00",
   "schedule": "00:00, 06:00, 12:00, 18:00 America/New_York; scheduling is best effort",
   "execution_status": "success",
-  "status": "partial_failure",
+  "status": "success",
   "sources": {
     "rankings": {
       "execution_status": "success",
-      "attempted_at": "2026-12-30T05:12:48.577863+00:00",
-      "last_success": "2026-12-30T05:12:48.577863+00:00",
+      "attempted_at": "2026-12-30T11:10:56.498519+00:00",
+      "last_success": "2026-12-30T11:10:56.498519+00:00",
       "data_updated_at": "2026-12-30",
       "status": "success",
       "freshness": "current",
@@ -26,8 +26,8 @@
         "Sleeper": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:12:39.814239+00:00",
-          "last_success": "2026-12-30T05:12:39.814239+00:00",
+          "attempted_at": "2026-12-30T11:10:48.194189+00:00",
+          "last_success": "2026-12-30T11:10:48.194189+00:00",
           "data_updated_at": "2026-12-30",
           "timestamp_kind": "snapshot",
           "row_count": 423,
@@ -37,16 +37,16 @@
           "status": "historical",
           "freshness": "historical",
           "season": 2025,
-          "attempted_at": "2026-12-30T05:12:39.640759+00:00",
-          "last_success": "2026-12-30T05:12:39.640759+00:00",
+          "attempted_at": "2026-12-30T11:10:48.007244+00:00",
+          "last_success": "2026-12-30T11:10:48.007244+00:00",
           "data_updated_at": null,
           "note": "Completed 2025 season statistics; fixed historical baseline."
         },
         "special_teams_Sleeper": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:12:41.887205+00:00",
-          "last_success": "2026-12-30T05:12:41.887205+00:00",
+          "attempted_at": "2026-12-30T11:10:50.170264+00:00",
+          "last_success": "2026-12-30T11:10:50.170264+00:00",
           "data_updated_at": "2026-12-30",
           "timestamp_kind": "snapshot",
           "row_count": 58,
@@ -58,67 +58,66 @@
     },
     "news": {
       "execution_status": "success",
-      "attempted_at": "2026-12-30T05:12:58.149200+00:00",
-      "last_success": "2026-12-28T23:10:04.060589+00:00",
+      "attempted_at": "2026-12-30T11:11:05.211918+00:00",
+      "last_success": "2026-12-30T11:11:05.211918+00:00",
       "data_updated_at": null,
-      "status": "partial_failure",
-      "freshness": "mixed",
+      "status": "success",
+      "freshness": "current",
       "providers": {
         "injuries": {
-          "status": "behind",
-          "freshness": "behind",
-          "attempted_at": "2026-12-30T05:12:53.931241+00:00",
+          "status": "success",
+          "freshness": "current",
+          "attempted_at": "2026-12-30T11:11:01.216000+00:00",
           "data_updated_at": null,
           "expected_week": 17,
           "season": 2026,
-          "latest_report_week": 16,
+          "latest_report_week": 17,
           "latest_report_season": 2026,
-          "note": "Awaiting this week's first injury report. Current health is unknown.",
-          "awaiting_until": "2026-12-30T12:00:00-05:00"
+          "note": "Reports include the expected week; missing players have unknown health."
         }
       },
-      "note": "Refresh completed with retained or unavailable provider data.",
+      "note": "Provider checks completed; manual and historical sources are labeled separately.",
       "timestamp_kind": "mixed"
     },
     "headlines": {
       "status": "success",
-      "attempted_at": "2026-12-30T05:12:58.149200+00:00",
+      "attempted_at": "2026-12-30T11:11:05.211918+00:00",
       "execution_status": "success",
       "freshness": "current",
-      "last_success": "2026-12-30T05:12:53.931241+00:00",
-      "data_updated_at": "2026-12-30T05:12:53.931241+00:00",
+      "last_success": "2026-12-30T11:11:01.216000+00:00",
+      "data_updated_at": "2026-12-30T11:11:01.216000+00:00",
       "note": "Yahoo Sports RSS"
     },
     "history": {
       "execution_status": "success",
-      "attempted_at": "2026-12-30T05:13:16.628003+00:00",
+      "attempted_at": "2026-12-30T11:11:22.133308+00:00",
       "last_success": "2026-09-27T16:19:52.264082+00:00",
-      "data_updated_at": "2026-12-30T05:13:00.943202+00:00",
+      "data_updated_at": "2026-12-30T11:11:07.701465+00:00",
       "status": "historical",
       "freshness": "historical",
       "note": "Completed-season historical archive; not a live feed."
     },
     "odds": {
       "execution_status": "success",
-      "attempted_at": "2026-12-30T05:13:22.116767+00:00",
-      "last_success": "2026-12-30T05:13:22.116767+00:00",
-      "data_updated_at": "2026-12-30T05:09:53.60869Z",
+      "attempted_at": "2026-12-30T11:11:25.764128+00:00",
+      "last_success": "2026-12-30T11:11:25.764128+00:00",
+      "data_updated_at": "2026-12-30T11:09:51.232742Z",
       "status": "success",
       "freshness": "current",
       "providers": {
         "schedule": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:13:16.974800+00:00",
-          "last_success": "2026-12-30T05:13:16.974800+00:00",
+          "attempted_at": "2026-12-30T11:11:22.442584+00:00",
+          "last_success": "2026-12-30T11:11:22.442584+00:00",
           "data_updated_at": null,
           "note": "Schedule downloaded; provider publication time is not supplied."
         },
         "exchange": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:13:16.974800+00:00",
-          "last_success": "2026-12-30T05:13:16.974800+00:00",
+          "attempted_at": "2026-12-30T11:11:22.442584+00:00",
+          "last_success": "2026-12-30T11:11:22.442584+00:00",
           "data_updated_at": null,
           "note": "Public exchange request succeeded.",
           "row_count": 24
@@ -142,9 +141,9 @@
         "prediction_markets": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:13:16.974800+00:00",
-          "last_success": "2026-12-30T05:13:16.974800+00:00",
-          "data_updated_at": "2026-12-30T05:09:53.60869Z",
+          "attempted_at": "2026-12-30T11:11:22.442584+00:00",
+          "last_success": "2026-12-30T11:11:22.442584+00:00",
+          "data_updated_at": "2026-12-30T11:09:51.232742Z",
           "note": "Public prediction market request succeeded.",
           "row_count": 204
         },
@@ -160,9 +159,9 @@
         "weather": {
           "status": "success",
           "freshness": "current",
-          "attempted_at": "2026-12-30T05:13:16.974800+00:00",
-          "last_success": "2026-12-30T05:13:16.974800+00:00",
-          "data_updated_at": "2026-12-30T04:26:10+00:00",
+          "attempted_at": "2026-12-30T11:11:22.442584+00:00",
+          "last_success": "2026-12-30T11:11:22.442584+00:00",
+          "data_updated_at": "2026-12-30T10:11:31+00:00",
           "note": "15 kickoff forecasts available; 0 kickoff hours not yet published; 0 provider failures.",
           "row_count": 15,
           "pending_count": 0,
@@ -267,13 +266,12 @@
     },
     "teams": {
       "execution_status": "success",
-      "attempted_at": "2026-12-30T05:13:23.139942+00:00",
-      "last_success": "2026-12-30T05:13:23.139942+00:00",
-      "data_updated_at": "2026-12-30T05:13:22.674856+00:00",
+      "attempted_at": "2026-12-30T11:11:26.632674+00:00",
+      "last_success": "2026-12-30T11:11:26.632674+00:00",
+      "data_updated_at": "2026-12-30T11:11:26.236017+00:00",
       "status": "success",
       "freshness": "current",
       "note": "Snapshot refreshed successfully."
     }
-  },
-  "pending_injury_reports_until": "2026-12-30T12:00:00-05:00"
+  }
 }
